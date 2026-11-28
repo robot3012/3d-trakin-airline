@@ -108,11 +108,11 @@ export const QUICK_VIEWS = {
     desc: 'Rampa / Plataforma con aeronaves estacionadas en Puerta 22 y Puerta 16 junto a las mangas.',
   },
   hangars: {
-    camPos: new THREE.Vector3(-64, 20, 14),
-    target: new THREE.Vector3(-112, 6, -14),
+    camPos: new THREE.Vector3(76, 20, 16),
+    target: new THREE.Vector3(126, 6, -14),
     mode: 'orbit',
     step: 7,
-    desc: 'Mantenimiento y Hangares MRO con aeronave estática OB-194-MRO en taller.',
+    desc: 'Mantenimiento y Hangares MRO (Sector Este) con techo dientes de sierra y aeronave estática OB-194-MRO.',
   },
   seat4A: {
     camPos: SEAT_4A_VIEW.camPos,
@@ -261,9 +261,9 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Control',
     title: 'Torre de control (ATC)',
-    summary: 'Torre hexagonal con cabina octogonal panorámica y radar rotativo: coordina despegues, aterrizajes y rodaje en Pista 09/27.',
-    camPos: new THREE.Vector3(-34, 42, 62),
-    target: new THREE.Vector3(-80, 30, 24),
+    summary: 'Torre escultórica tipo tulipán con exoesqueleto de cobre y cabina panorámica circular (Sector Este): controla la Pista 09/27.',
+    camPos: new THREE.Vector3(36, 42, 58),
+    target: new THREE.Vector3(82, 28, 18),
     mode: 'orbit',
     cutaway: false,
   },
@@ -272,9 +272,9 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Estacionamiento',
     title: 'Parqueo remoto (Posiciones R-01 y R-02)',
-    summary: 'Posiciones remotas de estacionamiento en plataforma sin manga telescópica, con líneas guía, barra de parada y señalización en piso.',
-    camPos: new THREE.Vector3(54, 18, 12),
-    target: new THREE.Vector3(82, 2, -20),
+    summary: 'Posiciones remotas de estacionamiento en Plataforma Oeste sin manga telescópica con avión estático OB-304-REM en R-01.',
+    camPos: new THREE.Vector3(-56, 20, 14),
+    target: new THREE.Vector3(-84, 3, -18),
     mode: 'orbit',
     cutaway: false,
   },
@@ -316,9 +316,9 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Soporte Técnico',
     title: 'Mantenimiento y Hangares (MRO)',
-    summary: 'Infraestructura de hangar abovedado con puertas corredizas, plataforma técnica, línea de eje y andamios de mantenimiento.',
-    camPos: new THREE.Vector3(-64, 20, 14),
-    target: new THREE.Vector3(-112, 6, -14),
+    summary: 'Hangar moderno con techo dientes de sierra (Sector Este-Norte), plataforma técnica, andamios y aeronave estática OB-194-MRO.',
+    camPos: new THREE.Vector3(76, 20, 16),
+    target: new THREE.Vector3(126, 6, -14),
     mode: 'orbit',
     cutaway: false,
   },
@@ -327,9 +327,9 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Logística',
     title: 'Terminal de carga',
-    summary: 'Nave logística de mercancías con plataforma, muelles de carga, líneas de bahía y contenedores ULD.',
-    camPos: new THREE.Vector3(82, 26, 86),
-    target: new THREE.Vector3(122, 6, 44),
+    summary: 'Complejo logístico escalonado (Sector Oeste) con plataforma, 5 muelles de carga y contenedores ULD.',
+    camPos: new THREE.Vector3(-82, 26, 86),
+    target: new THREE.Vector3(-122, 6, 42),
     mode: 'orbit',
     cutaway: false,
   },
@@ -338,9 +338,9 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Suministro',
     title: 'Estaciones de combustible (Granja JET A-1)',
-    summary: '3 tanques verticales JET A-1 (UN 1863) con dique de contención, tuberías, válvulas, isla de despacho techada y caseta de control.',
-    camPos: new THREE.Vector3(-120, 22, -16),
-    target: new THREE.Vector3(-148, 5, -42),
+    summary: 'Tanques esféricos Hortonsphere y tanque horizontal JET A-1 (UN 1863) en Sector Este con dique de contención e isla de despacho.',
+    camPos: new THREE.Vector3(114, 22, 82),
+    target: new THREE.Vector3(148, 6, 44),
     mode: 'orbit',
     cutaway: false,
   },
@@ -349,9 +349,9 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Emergencias',
     title: 'Bomberos aeronáuticos (SEI / ARFF)',
-    summary: 'Cuartel de rescate con 3 bahías de salida rápida y torre de vigilancia ubicado a menos de 2 minutos de la pista 09/27.',
-    camPos: new THREE.Vector3(98, 18, -74),
-    target: new THREE.Vector3(126, 5, -42),
+    summary: 'Cuartel de rescate con techo en voladizo, 3 bahías y torre de vigilancia (Sector Oeste-Norte) a menos de 2 min de la pista 09/27.',
+    camPos: new THREE.Vector3(-96, 18, -74),
+    target: new THREE.Vector3(-128, 5, -40),
     mode: 'orbit',
     cutaway: false,
   },
@@ -501,16 +501,16 @@ export function createTrackingSystem(scene) {
       ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(width, gy); ctx.stroke();
     }
 
-    // Radar sweep centered on West ATC Tower (-80, 24)
-    const tx = toMX(-80);
-    const tz = toMZ(24);
+    // Radar sweep centered on East Tulip ATC Tower (+82, 18)
+    const tx = toMX(82);
+    const tz = toMZ(18);
     const sweepAngle = (elapsed * 1.35) % (Math.PI * 2);
     ctx.save();
     ctx.translate(tx, tz);
     ctx.rotate(sweepAngle);
     const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, 170);
-    grad.addColorStop(0, 'rgba(34, 211, 238, 0.22)');
-    grad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+    grad.addColorStop(0, 'rgba(245, 158, 11, 0.24)');
+    grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 170, -0.35, 0); ctx.closePath(); ctx.fill();
     ctx.restore();
@@ -527,29 +527,36 @@ export function createTrackingSystem(scene) {
     ctx.fillText('09', toMX(-154), toMZ(-90));
     ctx.fillText('27', toMX(136), toMZ(-90));
 
-    // Taxiway Alpha
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+    // Taxiway Alpha + Angled Rapid-Exit Taxiways A2 & A3
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.5)';
     ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(toMX(-150), toMZ(-56)); ctx.lineTo(toMX(150), toMZ(-56)); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(toMX(-150), toMZ(-56)); ctx.lineTo(toMX(150), toMZ(-56));
+    ctx.moveTo(toMX(-42), toMZ(-56)); ctx.lineTo(toMX(-58), toMZ(-92));
+    ctx.moveTo(toMX(42), toMZ(-56)); ctx.lineTo(toMX(58), toMZ(-92));
+    ctx.stroke();
 
-    // Terminal Blueprint (z = 12..102)
-    const tLeft = toMX(-54);
-    const tW = toMX(54) - tLeft;
-    const tTop = toMZ(12);
-    const tH = toMZ(102) - tTop;
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+    // Distinct Hourglass / T-Rotunda Terminal Blueprint (Wide Airside Wing + Narrow Spine + South Rotunda)
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
     ctx.lineWidth = 1.2;
-    ctx.fillRect(tLeft, tTop, tW, tH);
-    ctx.strokeRect(tLeft, tTop, tW, tH);
+    // Airside Gull-Wing Pier
+    ctx.fillRect(toMX(-56), toMZ(12), toMX(56) - toMX(-56), toMZ(38) - toMZ(12));
+    ctx.strokeRect(toMX(-56), toMZ(12), toMX(56) - toMX(-56), toMZ(38) - toMZ(12));
+    // Narrow Glass Spine
+    ctx.fillRect(toMX(-20), toMZ(38), toMX(20) - toMX(-20), toMZ(72) - toMZ(38));
+    ctx.strokeRect(toMX(-20), toMZ(38), toMX(20) - toMX(-20), toMZ(72) - toMZ(38));
+    // South Check-in Rotunda
+    ctx.fillRect(toMX(-46), toMZ(72), toMX(46) - toMX(-46), toMZ(102) - toMZ(72));
+    ctx.strokeRect(toMX(-46), toMZ(72), toMX(46) - toMX(-46), toMZ(102) - toMZ(72));
     ctx.fillStyle = '#fde68a';
     ctx.font = 'bold 7px Inter, sans-serif';
     ctx.fillText('P22 NAC', toMX(-48), toMZ(28));
     ctx.fillStyle = '#bae6fd';
     ctx.fillText('P16 INT', toMX(4), toMZ(28));
 
-    // ATC Tower dot
-    ctx.fillStyle = '#22d3ee';
+    // East ATC Tower dot
+    ctx.fillStyle = '#f59e0b';
     ctx.beginPath(); ctx.arc(tx, tz, 3.2, 0, Math.PI * 2); ctx.fill();
     ctx.font = '7px JetBrains Mono, monospace';
     ctx.fillText('ATC', tx + 5, tz + 3);
