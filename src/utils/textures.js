@@ -43,33 +43,65 @@ export function createRunwayTexture() {
     drawSkids(w * 0.2);
     drawSkids(w * 0.8);
 
-    // Side edge lines
-    ctx.fillStyle = '#e5ebf2';
-    ctx.fillRect(14, 24, w - 28, 10);
-    ctx.fillRect(14, h - 34, w - 28, 10);
+    // Franja lateral (Runway Side Stripes — bold crisp white edge lines)
+    ctx.fillStyle = '#eef4fa';
+    ctx.fillRect(10, 22, w - 20, 12);
+    ctx.fillRect(10, h - 34, w - 20, 12);
 
-    // Threshold piano keys (both ends)
+    // =========================================================================
+    // WEST END (16L): SEÑAL ANTERIOR AL UMBRAL + UMBRAL DE DESPLAZAMIENTO
+    // =========================================================================
+    // White pre-threshold centerline arrows (Señal anterior al umbral: → →)
+    const drawWhiteArrow = (ax, ay) => {
+      ctx.fillStyle = '#eef4fa';
+      ctx.fillRect(ax, ay - 6, 42, 12);
+      ctx.beginPath();
+      ctx.moveTo(ax + 38, ay - 22);
+      ctx.lineTo(ax + 64, ay);
+      ctx.lineTo(ax + 38, ay + 22);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawWhiteArrow(22, h / 2);
+    drawWhiteArrow(102, h / 2);
+
+    // Lateral pre-threshold arrowheads pointing at the displaced threshold bar
+    for (const ay of [112, h - 112]) {
+      ctx.beginPath();
+      ctx.moveTo(156, ay - 14);
+      ctx.lineTo(182, ay);
+      ctx.lineTo(156, ay + 14);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Barra transversal blanca del Umbral de Desplazamiento (Displaced Threshold Bar)
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(190, 34, 18, h - 68);
+
+    // Umbral (Threshold piano keys) — West (displaced at x = 220) & East (standard at w - 98)
     const drawThreshold = (startX) => {
       const stripes = 8;
       const stripeH = 26;
-      const gap = 22;
+      const gap = 20;
       const totalH = stripes * stripeH + (stripes - 1) * gap;
       const y0 = (h - totalH) / 2;
+      ctx.fillStyle = '#eef4fa';
       for (let i = 0; i < stripes; i++) {
-        ctx.fillRect(startX, y0 + i * (stripeH + gap), 72, stripeH);
+        ctx.fillRect(startX, y0 + i * (stripeH + gap), 68, stripeH);
       }
     };
-    drawThreshold(30);
-    drawThreshold(w - 102);
+    drawThreshold(220);
+    drawThreshold(w - 98);
 
-    // Real JORGE PALACIOS Lima Runway Designators: 16L / 34R
+    // Designador de pista: 16L / 34R
     ctx.fillStyle = '#eef4fa';
-    ctx.font = 'bold 76px Inter, sans-serif';
+    ctx.font = 'bold 74px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     ctx.save();
-    ctx.translate(154, h / 2);
+    ctx.translate(338, h / 2);
     ctx.rotate(Math.PI / 2);
     ctx.fillText('16L', 0, 0);
     ctx.restore();
@@ -81,16 +113,14 @@ export function createRunwayTexture() {
     ctx.restore();
 
     // ICAO Precision Touchdown Zone Markings in exact order from each threshold inward:
-    //   3 rayas  ->  LA GRANDE (Aiming Point)  ->  2 rayas  ->  1 raya
+    //   3 rayas  ->  PUNTO DE VISADA (LA GRANDE)  ->  2 rayas  ->  1 raya
     const drawStripesPair = (xStart, barLen, count) => {
       const barH = 11;
       const barGap = 8;
       const offsetFromCenter = 88;
       for (let i = 0; i < count; i++) {
-        // Upper side (north of centerline)
         const yTop = h / 2 - offsetFromCenter - i * (barH + barGap) - barH;
         ctx.fillRect(xStart, yTop, barLen, barH);
-        // Lower side (south of centerline)
         const yBot = h / 2 + offsetFromCenter + i * (barH + barGap);
         ctx.fillRect(xStart, yBot, barLen, barH);
       }
@@ -103,21 +133,21 @@ export function createRunwayTexture() {
       ctx.fillRect(xStart, h / 2 + offsetFromCenter, bigLen, bigH);
     };
 
-    // West side (16L -> East): 3 rayas -> grande -> 2 rayas -> 1 raya
-    drawStripesPair(232, 62, 3);
-    drawAimingPointBig(332, 118);
-    drawStripesPair(488, 62, 2);
-    drawStripesPair(590, 62, 1);
+    // West side (16L -> East): 3 rayas -> Punto de visada grande -> 2 rayas -> 1 raya
+    drawStripesPair(404, 58, 3);
+    drawAimingPointBig(492, 114);
+    drawStripesPair(636, 58, 2);
+    drawStripesPair(724, 58, 1);
 
-    // East side (34R -> West mirror): 3 rayas -> grande -> 2 rayas -> 1 raya
-    drawStripesPair(w - 232 - 62, 62, 3);
-    drawAimingPointBig(w - 332 - 118, 118);
-    drawStripesPair(w - 488 - 62, 62, 2);
-    drawStripesPair(w - 590 - 62, 62, 1);
+    // East side (34R -> West mirror): 3 rayas -> Punto de visada grande -> 2 rayas -> 1 raya
+    drawStripesPair(w - 228 - 58, 58, 3);
+    drawAimingPointBig(w - 318 - 114, 114);
+    drawStripesPair(w - 462 - 58, 58, 2);
+    drawStripesPair(w - 550 - 58, 58, 1);
 
-    // Centerline dashed line
-    for (let x = 228; x < w - 228; x += 88) {
-      ctx.fillRect(x, h / 2 - 6, 48, 12);
+    // Eje de pista (Runway Centerline dashed line)
+    for (let x = 398; x < w - 228; x += 84) {
+      ctx.fillRect(x, h / 2 - 6, 46, 12);
     }
   });
 }
@@ -715,6 +745,94 @@ export function createAircraftRegTexture(regCode = 'OB-2462-P', sub = 'PERÚ •
     ctx.fillStyle = '#475569';
     ctx.font = 'bold 20px Inter, sans-serif';
     ctx.fillText(sub, 106, 106);
+  });
+}
+
+// Zona de Parada / Stopway (ICAO Yellow Chevrons >>> pointing toward runway!)
+export function createStopwayChevronTexture(pointRight = true) {
+  return makeCanvasTexture(256, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#252c37';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 22;
+    ctx.lineCap = 'square';
+
+    // 3 bold ICAO yellow chevrons pointing toward the runway threshold
+    const xs = [44, 128, 212];
+    xs.forEach((cx) => {
+      const tipX = pointRight ? cx + 34 : cx - 34;
+      const tailX = pointRight ? cx - 68 : cx + 68;
+      ctx.beginPath();
+      ctx.moveTo(tailX, 24);
+      ctx.lineTo(tipX, h / 2);
+      ctx.lineTo(tailX, h - 24);
+      ctx.stroke();
+    });
+  });
+}
+
+// Punto de Espera (ICAO Pattern A Runway Holding Position: 2 solid + 2 dashed yellow stripes!)
+export function createHoldShortMarkingTexture() {
+  return makeCanvasTexture(512, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#262d38';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = '#facc15';
+    // North side (Runway side): 2 dashed yellow lines
+    for (let x = 12; x < w - 12; x += 56) {
+      ctx.fillRect(x, 14, 34, 14);
+      ctx.fillRect(x, 38, 34, 14);
+    }
+    // South side (Taxiway holding side): 2 continuous solid yellow lines
+    ctx.fillRect(8, 72, w - 16, 14);
+    ctx.fillRect(8, 96, w - 16, 14);
+  });
+}
+
+// Mandatory Runway Hold-Short Sign (Red background, white bold text: 16L - 34R)
+export function createRunwayHoldSignTexture(text = '16L - 34R') {
+  return makeCanvasTexture(384, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, w - 8, h - 8);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 64px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, w / 2, h / 2 + 4);
+  });
+}
+
+// ICAO Taxiway Location / Direction Sign (Black-on-Yellow or Yellow-on-Black)
+export function createTaxiwaySignTexture(code = 'A', isLocation = true) {
+  return makeCanvasTexture(192, 128, (ctx, w, h) => {
+    ctx.fillStyle = isLocation ? '#0f172a' : '#facc15';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = isLocation ? '#facc15' : '#0f172a';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, w - 10, h - 10);
+    ctx.fillStyle = isLocation ? '#facc15' : '#0f172a';
+    ctx.font = 'bold 72px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(code, w / 2, h / 2 + 4);
+  });
+}
+
+// Real ICAO Red-and-White Checkered Navigation Aid Equipment Shelter (ILS / VOR)
+export function createCheckeredShelterTexture() {
+  return makeCanvasTexture(256, 256, (ctx, w, h) => {
+    const cell = 64;
+    for (let y = 0; y < h; y += cell) {
+      for (let x = 0; x < w; x += cell) {
+        const isRed = ((x / cell) + (y / cell)) % 2 === 0;
+        ctx.fillStyle = isRed ? '#dc2626' : '#f8fafc';
+        ctx.fillRect(x, y, cell, cell);
+      }
+    }
   });
 }
 
