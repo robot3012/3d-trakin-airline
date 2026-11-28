@@ -93,62 +93,54 @@
         <canvas id="minimap-canvas" width="248" height="196"></canvas>
         <div class="radar-legend">
           <span><i class="dot dot-you"></i> Tú</span>
-          <span><i class="dot dot-plane"></i> Vuelos</span>
-          <span><i class="dot dot-gate"></i> P22 / P16</span>
+          <span><i class="dot dot-gate"></i> Puertas 22 / 16</span>
         </div>
       </div>
 
       <div class="boarding-card">
         <div class="boarding-head">
-          <span>BOARDING PASS • SALIDA</span>
-          <strong class="mono">INT-160</strong>
+          <span>INFRAESTRUCTURA • MAQUETA</span>
+          <strong class="mono">09 / 27</strong>
         </div>
         <div class="boarding-route">
           <div>
             <small>NAC</small>
             <strong>P22</strong>
           </div>
-          <div class="route-arrow">✈</div>
+          <div class="route-arrow">↔</div>
           <div>
             <small>INT</small>
             <strong>P16</strong>
           </div>
-          <div class="route-arrow">→</div>
+          <div class="route-arrow">•</div>
           <div>
             <small>PISTA</small>
             <strong>09/27</strong>
           </div>
         </div>
         <div class="boarding-status" id="passenger-status-text">
-          Estado: Vista general Aeropuerto 09/27
+          Estado: Vista general Aeropuerto 09/27 (Solo Infraestructura)
         </div>
       </div>
 
-      <div class="section-label">TRÁFICO EN PISTA 09/27 Y PUERTAS</div>
-      <div class="flight-list" id="flight-list"></div>
+      <div class="flight-list hidden" id="flight-list"></div>
 
-      <div class="section-label">ACCESOS RÁPIDOS</div>
+      <div class="section-label">ACCESOS RÁPIDOS DE INFRAESTRUCTURA</div>
       <div class="manga-controls">
         <button class="action-btn" id="btn-view-security">
           🛡️ Seguridad: Bandejas, Rayos X y Arco
         </button>
         <button class="action-btn secondary" id="btn-view-baggage">
-          🧳 Check-in &amp; Entrega de Maleta
+          🧳 Check-in y Cintas de Equipaje
         </button>
         <button class="action-btn secondary" id="btn-view-ramp">
-          ⛽ Plataforma &amp; Handling
+          🛬 Rampa / Plataforma
         </button>
         <button class="action-btn secondary" id="btn-view-hangars">
           🏭 Mantenimiento y Hangares
         </button>
-        <button class="action-btn secondary" id="btn-seat-view">
-          💺 Vista Pasajero (Asiento 4A)
-        </button>
-        <button class="action-btn secondary" id="btn-cockpit-view">
-          👨‍✈️ Cabina de Pilotos (Cockpit)
-        </button>
         <button class="action-btn secondary" id="btn-toggle-manga-a2">
-          🔗 Desacoplar / Acoplar Manga Puerta 22
+          🔗 Probar Manga Puerta 22 (Retraer / Extender)
         </button>
       </div>
     </div>

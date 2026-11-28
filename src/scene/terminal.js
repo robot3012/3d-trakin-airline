@@ -72,27 +72,8 @@ export function buildTerminal(scene) {
     return lbl;
   };
 
-  const buildPerson = (px, pz, role = 'tourist', rotY = Math.PI, seed = 0, withBag = true) => {
-    const p = new THREE.Group();
-    const head = new THREE.Mesh(headGeo, skinMat);
-    head.position.y = 1.56;
-    const tMat = role === 'security' ? secVestMat : role === 'migration' ? migraMat : role === 'agent' ? agentMat : touristShirts[seed % touristShirts.length];
-    const torso = new THREE.Mesh(torsoGeo, tMat);
-    torso.position.y = 1.05;
-    const legs = new THREE.Mesh(legsGeo, pantsMat);
-    legs.position.y = 0.37;
-    p.add(head, torso, legs);
-    if (role === 'tourist' && withBag) {
-      const bag = new THREE.Mesh(bagGeo, bagColors[seed % bagColors.length]);
-      bag.position.set(0.38, 0.28, 0.06);
-      p.add(bag);
-    }
-    p.position.set(px, FLOOR_Y, pz);
-    p.rotation.y = rotY;
-    group.add(p);
-    animatedPeople.push({ mesh: p, baseY: FLOOR_Y, phase: seed * 1.15 });
-    return p;
-  };
+  // Pure infrastructure mode: omit human figures
+  const buildPerson = () => null;
 
   const postGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.95, 8);
   const postBaseGeo = new THREE.CylinderGeometry(0.16, 0.18, 0.05, 10);

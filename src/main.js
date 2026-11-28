@@ -4,8 +4,6 @@ import { buildRunwaysAndGround } from './scene/runways.js';
 import { buildAirportStructures } from './scene/airportStructures.js';
 import { buildTerminal } from './scene/terminal.js';
 import { buildJetBridges } from './scene/jetbridges.js';
-import { buildHeroAircraft } from './scene/heroAircraft.js';
-import { buildAirTraffic } from './scene/airTraffic.js';
 import { createTrackingSystem, JOURNEY_STEPS, QUICK_VIEWS, EXPOSITION_ITEMS } from './tracking/trackingSystem.js';
 import { createCameraController } from './controls/cameraController.js';
 
@@ -185,27 +183,27 @@ async function initApp() {
     }
     scene.add(cloudsGroup);
 
-    setLoadProgress(42, 'Construyendo pista 16L/34R, viaducto de llegada y palmeras...');
+    setLoadProgress(42, 'Construyendo Pista 09/27, PAPI, calles de rodaje y acceso Lado Tierra...');
     await nextFrame();
 
     // =========================================================================
     // 3. BUILD ALL 3D AIRPORT MODULES
     // =========================================================================
     const runways = buildRunwaysAndGround(scene);
-    setLoadProgress(56, 'Construyendo Nueva Torre ATC y Terminal JORGE PALACIOS...');
+    setLoadProgress(56, 'Construyendo Torre ATC, ILS, VOR, Hangares, Carga, Combustible y Bomberos...');
     await nextFrame();
 
     const structures = buildAirportStructures(scene);
     const terminal = buildTerminal(scene);
-    setLoadProgress(72, 'Conectando mangas telescópicas y aeronave LA-2462...');
+    setLoadProgress(72, 'Conectando Terminal 09/27 y mangas de Puerta 22 y Puerta 16...');
     await nextFrame();
 
     const jetBridges = buildJetBridges(scene);
-    const heroAircraft = buildHeroAircraft(scene);
-    setLoadProgress(88, 'Activando tráfico aéreo de Lima, radar y recorrido...');
+    setLoadProgress(88, 'Activando mapa 2D, recorrido y controles...');
     await nextFrame();
 
-    const airTraffic = buildAirTraffic(scene, heroAircraft.group);
+    const airTraffic = { flights: [], update() {} };
+    const heroAircraft = { setCutaway() {}, setNightIntensity() {}, update() {} };
     const tracking = createTrackingSystem(scene);
     const camCtrl = createCameraController(camera, renderer.domElement);
 
@@ -402,7 +400,7 @@ btnAutoTour.addEventListener('click', () => {
   btnAutoTour.classList.add('playing');
   tourPlayIcon.textContent = '⏸';
   tourPlayLabel.textContent = 'Pausar Recorrido';
-  tourStepDescEl.textContent = '1/10 Llegada al Aeropuerto JORGE PALACIOS (LIM): viaducto de Salidas, AeroDirecto y taxis...';
+  tourStepDescEl.textContent = '1) Entra al aeropuerto — Lado Tierra: cruzando el acceso hacia las puertas principales...';
 });
 
 // Mode Switchers
@@ -557,8 +555,8 @@ btnToggleMangaA2.addEventListener('click', () => {
   stopAutoTour();
   const isNowDocked = jetBridges.toggleMangaA2();
   btnToggleMangaA2.textContent = isNowDocked
-    ? '🔗 Desacoplar Manga A2 (En Puerta)'
-    : '🔗 Acoplar Manga A2 a la Nave';
+    ? '🔗 Retraer Manga Puerta 22'
+    : '🔗 Extender Manga Puerta 22';
   telemetryCard.classList.add('hidden');
   updateFlightListHighlight(null);
   // Open airside apron 3/4 view (clear of terminal roof!) showing the telescoping arm & docking seal
@@ -593,35 +591,11 @@ document.getElementById('btn-stop-flight-track').addEventListener('click', () =>
   updateModeButtons('orbit');
 });
 
-// Build Live Flight List UI
+// Build Live Flight List UI (empty in pure infrastructure mode)
 const flightButtons = new Map();
 function buildFlightListUI() {
+  if (!flightListEl) return;
   flightListEl.innerHTML = '';
-  airTraffic.flights.forEach((f) => {
-    const btn = document.createElement('button');
-    btn.className = 'flight-item';
-    btn.innerHTML = `
-      <div class="flight-main">
-        <span class="flight-code mono">${f.callsign}</span>
-        <span class="flight-route">${f.route}</span>
-      </div>
-      <span class="flight-status ${f.statusClass}" data-phase-el="${f.id}">${f.phase}</span>
-    `;
-    btn.addEventListener('click', () => {
-      stopAutoTour();
-      if (f.isHero) {
-        goToStep(6);
-        return;
-      }
-      camCtrl.trackFlight(f);
-      telemetryCard.classList.remove('hidden');
-      updateFlightListHighlight(f.id);
-      updateModeButtons('flight');
-      updateJourneyStepUI(7, `Haciendo tracking en vivo del vuelo ${f.callsign} (${f.route}).`);
-    });
-    flightListEl.appendChild(btn);
-    flightButtons.set(f.id, btn);
-  });
 }
 
 function updateFlightListHighlight(activeId) {
@@ -689,8 +663,6 @@ function getRaycastTargets() {
     structures.group,
     terminal.group,
     jetBridges.group,
-    heroAircraft.group,
-    airTraffic.group,
   ];
 }
 
@@ -715,22 +687,8 @@ function hasClearLineOfSight(targetPt, camPt) {
 
 function computeSafeFocusView(hitPt) {
   const inTerminalFootprint = hitPt.x >= -54 && hitPt.x <= 54 && hitPt.z >= 11.5 && hitPt.z <= 102.5;
-  const inHeroCabin =
-    hitPt.x >= -6.6 && hitPt.x <= -1.8 && hitPt.z >= -25.0 && hitPt.z <= 2.5 && hitPt.y >= 3.2 && hitPt.y <= 6.8;
 
-  // 1. Inside Hero Aircraft Cabin (when already exploring inside or clicking seats/cockpit)
-  if (inHeroCabin && camera.position.y < 8.5 && camera.position.x >= -7 && camera.position.x <= 1) {
-    const target = new THREE.Vector3(-4.2, Math.max(4.5, hitPt.y), THREE.MathUtils.clamp(hitPt.z, -22, 1.5));
-    const camZ = hitPt.z < -2 ? Math.min(-2.5, hitPt.z + 3.2) : Math.max(-2.5, hitPt.z - 2.4);
-    return {
-      camPos: new THREE.Vector3(-4.2, 5.02, camZ),
-      target,
-      mode: 'walk',
-      autoCutaway: false,
-    };
-  }
-
-  // 2. Clicking on or inside the 90m Basic 09/27 Terminal
+  // 1. Clicking on or inside the 90m Basic 09/27 Terminal
   if (inTerminalFootprint) {
     const clickedRoofOrFromHigh = hitPt.y > 9.0 || camera.position.y > 14.5;
     if (clickedRoofOrFromHigh || isCutaway) {
@@ -947,13 +905,13 @@ function animate() {
 
   // Update Auto-Tour or Camera Controller
   if (isAutoTourPlaying) {
-    autoTourProgress += dt * 0.0165; // ~60 seconds for full Lima JORGE PALACIOS tourist journey!
+    autoTourProgress += dt * 0.022;
     if (autoTourProgress >= 1) {
       autoTourProgress = 1;
       stopAutoTour();
       camCtrl.setMode('walk');
       updateModeButtons('walk');
-      tourStepDescEl.textContent = '¡Recorrido completado en el Aeropuerto JORGE PALACIOS! Camina libremente con WASD o explora cualquier zona.';
+      tourStepDescEl.textContent = '¡Recorrido completado en el Aeropuerto Básico 09/27! Camina libremente con WASD o explora cualquier zona.';
     } else {
       const sample = tracking.sampleTour(autoTourProgress);
       camera.position.lerp(sample.pos, Math.min(1, dt * 5.2));

@@ -13,7 +13,7 @@ export const JOURNEY_STEPS = [
   {
     index: 1,
     name: '1) Entra al Aeropuerto — Lado Tierra',
-    desc: 'Llegas por la vía de acceso en taxi o bus al viaducto de entrada e ingresas por las puertas principales al Hall.',
+    desc: 'Accedes por la vía pública Lado Tierra al viaducto de entrada e ingresas por las puertas principales al Hall.',
     mode: 'walk',
     camPos: new THREE.Vector3(0, 4.95, 126.5),
     target: new THREE.Vector3(0, 5.2, 100),
@@ -49,7 +49,7 @@ export const JOURNEY_STEPS = [
   {
     index: 5,
     name: '5) Sala de Embarque Nacional (Puerta 22)',
-    desc: 'Caminas al Ala Nacional hacia la Puerta 22 (Vuelo NAC-220) para el abordaje y subir al avión OB-220-N.',
+    desc: 'Caminas al Ala Nacional hacia la Puerta 22 y su pasarela telescópica de abordaje.',
     mode: 'walk',
     camPos: new THREE.Vector3(-34, 4.95, 29.0),
     target: new THREE.Vector3(-38, 4.85, 10.0),
@@ -58,11 +58,11 @@ export const JOURNEY_STEPS = [
   {
     index: 6,
     name: '6) Sala Internacional (Puerta 16) & Abordaje',
-    desc: 'Caminas al Ala Internacional hacia la Puerta 16 (Vuelo INT-160), cruzas la manga y subes al avión.',
+    desc: 'Caminas al Ala Internacional hacia la Puerta 16 y cruzas la manga telescópica de abordaje.',
     mode: 'walk',
     camPos: new THREE.Vector3(0, 4.98, 22.0),
     target: new THREE.Vector3(0, 4.9, -2.0),
-    passengerStatus: 'Paso 6: Sala Internacional • Puerta 16 → Subiendo al avión',
+    passengerStatus: 'Paso 6: Sala Internacional • Puerta 16 • Abordaje',
   },
   {
     index: 7,
@@ -105,14 +105,14 @@ export const QUICK_VIEWS = {
     target: new THREE.Vector3(-10, 3.6, -13),
     mode: 'orbit',
     step: 7,
-    desc: 'Plataforma / Rampa GSE: pushback (GSE-PB01) y cisterna de combustible JET A-1 (FUEL-01).',
+    desc: 'Rampa / Plataforma de estacionamiento con líneas guía amarillas, barras de parada y mangas telescópicas.',
   },
   hangars: {
     camPos: new THREE.Vector3(-64, 20, 14),
     target: new THREE.Vector3(-112, 6, -14),
     mode: 'orbit',
     step: 7,
-    desc: 'Mantenimiento y Hangares MRO con aeronave OB-1940-P en taller.',
+    desc: 'Infraestructura de Mantenimiento y Hangares MRO con bahía técnica, puertas corredizas y andamios.',
   },
   seat4A: {
     camPos: SEAT_4A_VIEW.camPos,
@@ -138,7 +138,7 @@ export const EXPOSITION_ITEMS = [
     zone: 'landside',
     zoneLabel: 'LANDSIDE • Paso 1 de 6',
     title: '1) Entra al aeropuerto — Lado Tierra',
-    summary: 'Llegada en bus o taxi al viaducto público e ingreso principal al Hall de Salidas con pantallas de vuelos FIDS.',
+    summary: 'Acceso público Lado Tierra con viaducto de entrada e ingreso principal al Hall de Salidas con pantallas de vuelos.',
     camPos: new THREE.Vector3(0, 5.1, 127.0),
     target: new THREE.Vector3(0, 5.4, 98.0),
     mode: 'walk',
@@ -182,7 +182,7 @@ export const EXPOSITION_ITEMS = [
     zone: 'landside',
     zoneLabel: 'LANDSIDE • Paso 5 de 6',
     title: '5) Sala de embarque Nacional (Puerta 22)',
-    summary: 'Caminas hacia el Ala Nacional hasta la Puerta 22 (Vuelo NAC-220) para el abordaje y subir al avión OB-220-N.',
+    summary: 'Caminas hacia el Ala Nacional hasta la Puerta 22 y su pasarela telescópica de abordaje.',
     camPos: new THREE.Vector3(-32, 5.0, 31.0),
     target: new THREE.Vector3(-38, 4.8, 12.0),
     mode: 'walk',
@@ -193,7 +193,7 @@ export const EXPOSITION_ITEMS = [
     zone: 'landside',
     zoneLabel: 'LANDSIDE • Paso 6 de 6',
     title: '6) Sala de embarque Internacional (Puerta 16)',
-    summary: 'Caminas hacia el Ala Internacional hasta la Puerta 16 (Vuelo INT-160), cruzas la manga telescópica y subes al avión.',
+    summary: 'Caminas hacia el Ala Internacional hasta la Puerta 16 y cruzas la manga telescópica de abordaje.',
     camPos: new THREE.Vector3(0, 5.0, 23.0),
     target: new THREE.Vector3(0, 4.9, 2.0),
     mode: 'walk',
@@ -250,8 +250,8 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Operaciones',
     title: 'Rampa / Plataforma (Puertas 22, 16 y 18)',
-    summary: 'Plataforma de estacionamiento de aeronaves con líneas guía amarillas, mangas telescópicas, pushback (GSE-PB01) y cisterna JET A-1 (FUEL-01).',
-    camPos: new THREE.Vector3(-26, 14, -28),
+    summary: 'Plataforma de concreto de estacionamiento con líneas guía amarillas, barras de parada, perímetros rojos y mangas telescópicas.',
+    camPos: new THREE.Vector3(-26, 18, -32),
     target: new THREE.Vector3(-8, 3.8, -10),
     mode: 'orbit',
     cutaway: false,
@@ -261,7 +261,7 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Control',
     title: 'Torre de control (ATC)',
-    summary: 'Torre moderna hexagonal con cabina octogonal panorámica y radar rotativo: autoriza despegues, aterrizajes y rodaje en Pista 09/27.',
+    summary: 'Torre hexagonal con cabina octogonal panorámica y radar rotativo: coordina despegues, aterrizajes y rodaje en Pista 09/27.',
     camPos: new THREE.Vector3(-34, 42, 62),
     target: new THREE.Vector3(-80, 30, 24),
     mode: 'orbit',
@@ -272,9 +272,9 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Estacionamiento',
     title: 'Parqueo remoto (Posiciones R-01 y R-02)',
-    summary: 'Posiciones alejadas sin manga: avión OB-3045-P atendido mediante escalera móvil (GSE-ST01) y bus de plataforma (BUS-REM01).',
-    camPos: new THREE.Vector3(54, 16, 12),
-    target: new THREE.Vector3(80, 4, -18),
+    summary: 'Posiciones remotas de estacionamiento en plataforma sin manga telescópica, con líneas guía, barra de parada y señalización en piso.',
+    camPos: new THREE.Vector3(54, 18, 12),
+    target: new THREE.Vector3(82, 2, -20),
     mode: 'orbit',
     cutaway: false,
   },
@@ -316,7 +316,7 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Soporte Técnico',
     title: 'Mantenimiento y Hangares (MRO)',
-    summary: 'Hangar técnico con aeronave OB-1940-P en inspección y reparación con andamios de mantenimiento.',
+    summary: 'Infraestructura de hangar abovedado con puertas corredizas, plataforma técnica, línea de eje y andamios de mantenimiento.',
     camPos: new THREE.Vector3(-64, 20, 14),
     target: new THREE.Vector3(-112, 6, -14),
     mode: 'orbit',
@@ -327,7 +327,7 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Logística',
     title: 'Terminal de carga',
-    summary: 'Nave logística de mercancías con muelles, camiones (C5G-774, C8K-912), contenedores ULD y montacargas (CRG-FK1).',
+    summary: 'Nave logística de mercancías con plataforma, muelles de carga, líneas de bahía y contenedores ULD.',
     camPos: new THREE.Vector3(82, 26, 86),
     target: new THREE.Vector3(122, 6, 44),
     mode: 'orbit',
@@ -338,7 +338,7 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Suministro',
     title: 'Estaciones de combustible (Granja JET A-1)',
-    summary: '3 tanques verticales JET A-1 (UN 1863) con dique de contención, tuberías, isla de carga techada y cisterna FUEL-03 cargando.',
+    summary: '3 tanques verticales JET A-1 (UN 1863) con dique de contención, tuberías, válvulas, isla de despacho techada y caseta de control.',
     camPos: new THREE.Vector3(-120, 22, -16),
     target: new THREE.Vector3(-148, 5, -42),
     mode: 'orbit',
@@ -349,7 +349,7 @@ export const EXPOSITION_ITEMS = [
     zone: 'airside',
     zoneLabel: 'AIRSIDE • Emergencias',
     title: 'Bomberos aeronáuticos (SEI / ARFF)',
-    summary: 'Cuartel ubicado a menos de 2 minutos de la pista 09/27 con carros bomba ARFF-01 y ARFF-02 listos para rescate.',
+    summary: 'Cuartel de rescate con 3 bahías de salida rápida y torre de vigilancia ubicado a menos de 2 minutos de la pista 09/27.',
     camPos: new THREE.Vector3(98, 18, -74),
     target: new THREE.Vector3(126, 5, -42),
     mode: 'orbit',
@@ -361,7 +361,7 @@ export function createTrackingSystem(scene) {
   const routeGroup = new THREE.Group();
   routeGroup.name = 'Tracking3DPath';
 
-  // Main continuous Landside -> Puerta 16 Internacional -> Hero Aircraft path
+  // Main continuous Landside -> Puerta 16 Internacional -> Manga path (pure infrastructure)
   const mainPoints = [
     new THREE.Vector3(0, 3.36, 128.0),   // 1) Entra al aeropuerto
     new THREE.Vector3(0, 3.36, 102.0),   // Puertas principales
@@ -373,9 +373,7 @@ export function createTrackingSystem(scene) {
     new THREE.Vector3(0, 3.36, 40.5),    // Recoge tus cosas
     new THREE.Vector3(0, 3.36, 26.0),    // 6) Sala Internacional Puerta 16
     new THREE.Vector3(0, 3.38, 12.0),    // Manga Puerta 16
-    new THREE.Vector3(0, 3.56, -3.5),    // Cabina Manga
-    new THREE.Vector3(-4.2, 3.56, -3.5), // Abordaje Avión
-    new THREE.Vector3(-4.2, 3.56, -11.0),// Asiento 4A
+    new THREE.Vector3(0, 3.56, -3.5),    // Extremo de Manga (Abordaje)
   ];
 
   const mainCurve = new THREE.CatmullRomCurve3(mainPoints, false, 'catmullrom', 0.12);
@@ -410,7 +408,7 @@ export function createTrackingSystem(scene) {
   const ringCoords = [
     [0, 3.3, 126.0], [0, 3.3, 102.0], [0, 3.3, 83.0],
     [0, 3.3, 62.5], [0, 3.3, 46.8], [-38, 3.3, 14.5],
-    [0, 3.3, 14.5], [-4.2, 3.5, -3.5],
+    [0, 3.3, 14.5], [0, 3.5, -3.5],
   ];
   const rings = [];
   const ringGeo = new THREE.RingGeometry(0.45, 0.6, 24);
@@ -432,10 +430,9 @@ export function createTrackingSystem(scene) {
     { t: 0.42, pos: new THREE.Vector3(0, 4.95, 69.5), look: new THREE.Vector3(0, 4.85, 60), narration: '3) Migraciones de salida: control de pasaportes en cabinas antes de seguridad.' },
     { t: 0.56, pos: new THREE.Vector3(0, 4.95, 53.5), look: new THREE.Vector3(2.0, 4.6, 46), narration: '4) Control de seguridad: pones mochila, celular, correa y casaca en la bandeja para Rayos X.' },
     { t: 0.68, pos: new THREE.Vector3(0, 4.95, 45.0), look: new THREE.Vector3(0, 4.8, 38), narration: '4) Pasas por El Arco detector de metales y recoges tus cosas al salir.' },
-    { t: 0.78, pos: new THREE.Vector3(-14, 4.98, 31.0), look: new THREE.Vector3(-36, 4.85, 14), narration: '5) Sala de embarque Nacional — Puerta 22 (Vuelo NAC-220) lista para abordar.' },
-    { t: 0.87, pos: new THREE.Vector3(0, 4.98, 19.0), look: new THREE.Vector3(0, 4.9, -2), narration: '6) Sala de embarque Internacional — Puerta 16 (Vuelo INT-160): caminando por la manga.' },
-    { t: 0.94, pos: new THREE.Vector3(0, 5.04, -3.5), look: new THREE.Vector3(-4.0, 4.95, -3.5), narration: '6) Abordaje: subiendo al avión por la puerta L1.' },
-    { t: 1.00, pos: new THREE.Vector3(-4.2, 5.02, -10.5), look: new THREE.Vector3(-4.2, 4.75, -18), narration: '¡Abordaje completado en el avión de la Puerta 16!' },
+    { t: 0.78, pos: new THREE.Vector3(-14, 4.98, 31.0), look: new THREE.Vector3(-36, 4.85, 14), narration: '5) Sala de embarque Nacional — Puerta 22 y pasarela de abordaje.' },
+    { t: 0.90, pos: new THREE.Vector3(0, 4.98, 19.0), look: new THREE.Vector3(0, 4.9, -2), narration: '6) Sala de embarque Internacional — Puerta 16 hacia la manga de abordaje.' },
+    { t: 1.00, pos: new THREE.Vector3(0, 5.04, -2.0), look: new THREE.Vector3(-3.0, 4.95, -5.0), narration: '¡Fin del recorrido Landside → Abordaje! Explora ahora la infraestructura Airside.' },
   ];
 
   function sampleTour(progress) {
@@ -464,11 +461,8 @@ export function createTrackingSystem(scene) {
       if (z < -35) return { name: 'AIRSIDE • Pista 09/27 y Radioayudas', status: 'AIRSIDE: Pista 09/27, PAPI, ILS, VOR', step: 7 };
       return { name: 'Maqueta Aeropuerto 09/27', status: 'Vista general Landside & Airside', step: 0 };
     }
-    if (x >= -6.4 && x <= -2.1 && z <= 2.5 && z >= -25.5 && y >= 3.2 && y <= 6.8) {
-      return { name: 'Abordaje • Interior del Avión (Puerta 16)', status: 'Paso 6: A bordo del avión INT-160', step: 6 };
-    }
     if (x >= -2.2 && x <= 1.8 && z >= -5.2 && z <= 12.2 && y >= 3.0 && y <= 6.8) {
-      return { name: 'Abordaje • Manga Puerta 16', status: 'Paso 6: Subiendo al avión por Puerta 16', step: 6 };
+      return { name: 'Abordaje • Manga Puerta 16', status: 'Paso 6: Pasarela telescópica Puerta 16', step: 6 };
     }
     if (x >= -54 && x <= 54 && z >= 12 && z <= 102.5 && y >= 3.0 && y <= 12.0) {
       if (z >= 90) return { name: '1) Entra al Aeropuerto — Hall', status: 'Paso 1: Lado Tierra — Entrada', step: 1 };

@@ -5,7 +5,6 @@ import {
   createGrassTexture,
   createSignTexture,
   createZoneBannerTexture,
-  createLicensePlateTexture,
   createSpaceTagTexture,
   createStopwayChevronTexture,
   createHoldShortMarkingTexture,
@@ -401,74 +400,12 @@ export function buildRunwaysAndGround(scene) {
   archGroup.add(archBeam, archSignF, archSignB);
   group.add(archGroup);
 
-  // Landside Vehicles (Taxis, Airport Bus & Parking Cars — ALL with bold raised 3D plates!)
-  const buildCar = (x, y, z, color, rotY = 0, isBus = false, plateCode = 'A3T-412', plateStyle = 'peru') => {
-    const car = new THREE.Group();
-    const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.4 });
-    const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.8 });
-    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
-    const plateMat = new THREE.MeshBasicMaterial({ map: createLicensePlateTexture(plateCode, plateStyle) });
-
-    if (isBus) {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(10.2, 2.55, 2.55), bodyMat);
-      body.position.y = 1.6;
-      body.castShadow = true;
-      const win = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.95, 2.6), glassMat);
-      win.position.y = 2.05;
-      const pFront = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.48, 1.3), plateMat);
-      pFront.position.set(5.14, 0.72, 0);
-      const pRear = pFront.clone();
-      pRear.position.x = -5.14;
-      const busLblMat = new THREE.MeshBasicMaterial({
-        map: createSpaceTagTexture(`BUS AEROPUERTO • ${plateCode}`, 'TRANSPORTE PÚBLICO', '#22d3ee', '#0f172a'),
-      });
-      const sideL = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.78), busLblMat);
-      sideL.position.set(0, 1.28, 1.32);
-      const sideR = sideL.clone();
-      sideR.rotation.y = Math.PI;
-      sideR.position.z = -1.32;
-      car.add(body, win, pFront, pRear, sideL, sideR);
-    } else {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.9, 1.9), bodyMat);
-      body.position.y = 0.65;
-      body.castShadow = true;
-      const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.72, 1.65), glassMat);
-      cabin.position.set(-0.2, 1.35, 0);
-      const pFront = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.36, 0.96), plateMat);
-      pFront.position.set(2.14, 0.56, 0);
-      const pRear = pFront.clone();
-      pRear.position.x = -2.14;
-      const pDoorL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.38, 0.05), plateMat);
-      pDoorL.position.set(-0.2, 0.7, 0.97);
-      const pDoorR = pDoorL.clone();
-      pDoorR.position.z = -0.97;
-      car.add(body, cabin, pFront, pRear, pDoorL, pDoorR);
-    }
-    const wGeo = new THREE.CylinderGeometry(0.38, 0.38, 2.05, 10);
-    wGeo.rotateX(Math.PI / 2);
-    const offset = isBus ? 3.1 : 1.35;
-    const w1 = new THREE.Mesh(wGeo, wheelMat);
-    w1.position.set(offset, 0.38, 0);
-    const w2 = w1.clone();
-    w2.position.x = -offset;
-    car.add(w1, w2);
-
-    car.position.set(x, y, z);
-    car.rotation.y = rotY;
-    group.add(car);
-  };
-
-  buildCar(-18, 3.22, 123.5, 0x0284c7, 0, true, 'BUS-101', 'peru');
-  buildCar(-26, 3.22, 117.0, 0xfacc15, 0, false, 'A3T-412', 'taxi');
-  buildCar(15, 3.22, 117.0, 0xfacc15, 0, false, 'C2M-504', 'taxi');
-  buildCar(28, 3.22, 117.0, 0xf8fafc, 0, false, 'F7B-829', 'taxi');
-
-  const carColors = [0xe2e8f0, 0x334155, 0xef4444, 0x2563eb, 0x64748b, 0x10b981];
-  const parkPlates = ['D4L-215', 'F1N-843', 'A9C-607', 'B2X-318', 'C7P-954', 'E3V-120', 'A5M-762', 'F9J-401', 'B6T-889', 'C1R-530', 'D8W-244', 'A2S-675'];
-  for (let i = 0; i < 12; i++) {
-    const col = i % 6;
-    const row = Math.floor(i / 6);
-    buildCar(-36 + col * 14, 0.05, 161 + row * 8, carColors[i % carColors.length], Math.PI / 2, false, parkPlates[i], 'peru');
+  // Clean striped parking bay markings in South Public Parking Lot (pure infrastructure, zero cars!)
+  for (let px = -56; px <= 56; px += 8) {
+    const slotLine = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 14), whiteRoadMat);
+    slotLine.rotation.x = -Math.PI / 2;
+    slotLine.position.set(px, 0.06, 165);
+    group.add(slotLine);
   }
 
   // Temperate Conifer / Pine Trees (distinct modern airfield look vs Lima palms!)
