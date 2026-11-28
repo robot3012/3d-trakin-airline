@@ -31,17 +31,22 @@ export function buildTerminal(scene) {
     metalness: 0.08,
   });
   const lowerSubMat = new THREE.MeshStandardMaterial({
-    color: 0x334155,
+    color: 0x292524,
     roughness: 0.78,
     metalness: 0.2,
   });
   const wallMat = new THREE.MeshStandardMaterial({
-    color: 0xf1ece4, // Warm coastal Lima architectural cream-white
-    roughness: 0.65,
-    metalness: 0.06,
+    color: 0xe7dfd5, // Warm travertine architectural cream-stone
+    roughness: 0.62,
+    metalness: 0.08,
+  });
+  const copperMat = new THREE.MeshStandardMaterial({
+    color: 0xc2652a, // Sculptural architectural copper accent
+    roughness: 0.34,
+    metalness: 0.65,
   });
   const woodMat = new THREE.MeshStandardMaterial({
-    color: 0x9c6637, // Warm Peruvian wood-slat accent (New JORGE PALACIOS ceiling/canopy)
+    color: 0x9c6637,
     roughness: 0.62,
     metalness: 0.08,
   });
@@ -232,7 +237,7 @@ export function buildTerminal(scene) {
     panel.position.set(cx, yBot + h / 2, z);
     group.add(panel);
 
-    const topBeam = new THREE.Mesh(new THREE.BoxGeometry(w, 0.24, 0.28), steelMat);
+    const topBeam = new THREE.Mesh(new THREE.BoxGeometry(w, 0.26, 0.3), copperMat);
     topBeam.position.set(cx, yBot + h, z);
     const botBeam = new THREE.Mesh(new THREE.BoxGeometry(w, 0.22, 0.28), steelMat);
     botBeam.position.set(cx, yBot + 0.11, z);
@@ -252,30 +257,48 @@ export function buildTerminal(scene) {
   addGlassSegment(6.5, 54, Z_MAX);
   addGlassSegment(-6.5, 6.5, Z_MAX, FLOOR_Y + 3.6, WALL_H - 3.6);
 
-  const doorHeader = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.38, 0.45), peruRedMat);
+  const doorHeader = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.4, 0.48), copperMat);
   doorHeader.position.set(0, FLOOR_Y + 3.6, Z_MAX);
   group.add(doorHeader);
 
-  // Exterior cantilevered warm wood-accent canopy (New JORGE PALACIOS signature entrance!)
-  const canopyTop = new THREE.Mesh(new THREE.BoxGeometry(46, 0.45, 9.5), steelMat);
-  canopyTop.position.set(0, FLOOR_Y + 4.9, Z_MAX + 4.6);
-  canopyTop.castShadow = true;
-  const canopyWood = new THREE.Mesh(new THREE.BoxGeometry(44.5, 0.18, 9.0), woodMat);
-  canopyWood.position.set(0, FLOOR_Y + 4.6, Z_MAX + 4.6);
-  group.add(canopyTop, canopyWood);
+  // Curved Semicircular Rotunda Entry Canopy & Copper Arch Rim (distinct sculptural design!)
+  const archCanopy = new THREE.Mesh(
+    new THREE.CylinderGeometry(18, 18, 0.45, 28, 1, false, -Math.PI / 2, Math.PI),
+    wallMat
+  );
+  archCanopy.position.set(0, FLOOR_Y + 5.1, Z_MAX);
+  archCanopy.castShadow = true;
+  const archRim = new THREE.Mesh(new THREE.TorusGeometry(18, 0.28, 8, 28, Math.PI), copperMat);
+  archRim.rotation.x = Math.PI / 2;
+  archRim.position.set(0, FLOOR_Y + 5.1, Z_MAX);
+  group.add(archCanopy, archRim);
 
   const entranceSignTex = createSignTexture(
     'JORGE PALACIOS  •  LIMA (LIM)',
     'SALIDAS NACIONALES E INTERNACIONALES  •  CHECK-IN',
-    '#091830',
-    '#dc2626'
+    '#1c1917',
+    '#f59e0b'
   );
   const entranceSign = new THREE.Mesh(
     new THREE.BoxGeometry(20, 2.5, 0.24),
     new THREE.MeshBasicMaterial({ map: entranceSignTex })
   );
-  entranceSign.position.set(0, FLOOR_Y + 6.3, Z_MAX + 5.2);
+  entranceSign.position.set(0, FLOOR_Y + 6.5, Z_MAX + 9.2);
   group.add(entranceSign);
+
+  // Sculptural Rounded Glass Wingtip Rotundas on East & West Airside Concourse (x = ±54, z = 28)
+  [-54, 54].forEach((ex) => {
+    const capBase = new THREE.Mesh(new THREE.CylinderGeometry(14, 14.4, 3.05, 24), lowerSubMat);
+    capBase.position.set(ex, 1.525, 28);
+    const capFloor = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 0.2, 24), floorMat);
+    capFloor.position.set(ex, FLOOR_Y - 0.1, 28);
+    const capGlass = new THREE.Mesh(new THREE.CylinderGeometry(13.8, 13.8, WALL_H, 24, 1, true), glassMat);
+    capGlass.position.set(ex, FLOOR_Y + WALL_H / 2, 28);
+    const capRing = new THREE.Mesh(new THREE.TorusGeometry(13.9, 0.26, 8, 28), copperMat);
+    capRing.rotation.x = Math.PI / 2;
+    capRing.position.set(ex, FLOOR_Y + WALL_H, 28);
+    group.add(capBase, capFloor, capGlass, capRing);
+  });
 
   // North Airside Panoramic Facade (z = 12) with 3 Gate Portals (A2, A1, A3)
   addGlassSegment(-54, -39.6, Z_MIN);
@@ -1152,65 +1175,97 @@ export function buildTerminal(scene) {
   });
 
   // =========================================================================
-  // 9. REMOVABLE CURVED JORGE PALACIOS ROOF (Warm Wood Interior + Skylights!)
+  // 9. ICONIC SCULPTURAL ROOF: CENTRAL GLASS DOME + BARREL VAULT + GULL-WING PIER
+  //    (All removable cleanly with Corte Techo!)
   // =========================================================================
   const roofGroup = new THREE.Group();
   roofGroup.name = 'TerminalRoof';
 
-  const roofShellMat = new THREE.MeshStandardMaterial({
-    color: 0xf1f5f9,
-    roughness: 0.36,
-    metalness: 0.3,
-    side: THREE.DoubleSide,
-  });
-  const skylightMat = new THREE.MeshPhysicalMaterial({
+  const roofShellMat = new THREE.MeshStandardMaterial({ color: 0xf5f0ea, roughness: 0.32, metalness: 0.22 });
+  const domeGlassMat = new THREE.MeshPhysicalMaterial({
     color: 0xbae6fd,
     transparent: true,
     opacity: 0.42,
-    roughness: 0.1,
-    metalness: 0.1,
+    roughness: 0.08,
+    metalness: 0.15,
   });
 
-  const roofCurve = new THREE.QuadraticBezierCurve3(
-    new THREE.Vector3(0, FLOOR_Y + WALL_H - 0.1, Z_MIN - 3.5),
-    new THREE.Vector3(0, FLOOR_Y + WALL_H + 5.8, Z_MID),
-    new THREE.Vector3(0, FLOOR_Y + WALL_H - 0.1, Z_MAX + 3.5)
-  );
-  const curvePts = roofCurve.getPoints(20);
-  for (let i = 0; i < curvePts.length - 1; i++) {
-    const p1 = curvePts[i];
-    const p2 = curvePts[i + 1];
-    const dz = p2.z - p1.z;
-    const dy = p2.y - p1.y;
-    const len = Math.hypot(dz, dy);
-    const angle = Math.atan2(dy, dz);
-    const isSkylight = i === 3 || i === 7 || i === 11 || i === 15;
+  // (A) South Check-in & Entry Hall Roof (z = 88..124) + Iconic Geodesic Copper-Ribbed Glass Dome!
+  const southRoof = new THREE.Mesh(new THREE.BoxGeometry(110, 0.55, 36), roofShellMat);
+  southRoof.position.set(0, FLOOR_Y + WALL_H + 0.3, 106);
+  southRoof.castShadow = true;
+  const southFascia = new THREE.Mesh(new THREE.BoxGeometry(110.6, 0.72, 36.6), copperMat);
+  southFascia.position.set(0, FLOOR_Y + WALL_H + 0.15, 106);
+  roofGroup.add(southRoof, southFascia);
 
-    const strip = new THREE.Mesh(
-      new THREE.BoxGeometry(112, 0.3, len + 0.1),
-      isSkylight ? skylightMat : roofShellMat
-    );
-    strip.position.set(0, (p1.y + p2.y) / 2, (p1.z + p2.z) / 2);
-    strip.rotation.x = -angle;
-    strip.castShadow = !isSkylight;
-    roofGroup.add(strip);
+  const domeGeo = new THREE.SphereGeometry(20, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.48);
+  domeGeo.scale(1.18, 0.46, 0.96);
+  const domeGlass = new THREE.Mesh(domeGeo, domeGlassMat);
+  domeGlass.position.set(0, FLOOR_Y + WALL_H + 0.45, 106);
+  roofGroup.add(domeGlass);
 
-    // Warm Peruvian wood acoustic soffit slats underneath non-skylight panels!
-    if (!isSkylight && i % 2 === 0) {
-      const soffit = new THREE.Mesh(new THREE.BoxGeometry(106, 0.12, len * 0.72), woodMat);
-      soffit.position.set(0, (p1.y + p2.y) / 2 - 0.22, (p1.z + p2.z) / 2);
-      soffit.rotation.x = -angle;
-      roofGroup.add(soffit);
-    }
-  }
-
-  // Exposed curved architectural steel roof ribs across X
-  for (let rx = -48; rx <= 48; rx += 16) {
-    const ribTube = new THREE.TubeGeometry(roofCurve, 22, 0.24, 6, false);
-    const rib = new THREE.Mesh(ribTube, steelMat);
-    rib.position.x = rx;
+  for (let r = 0; r < 8; r++) {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(20.1, 0.26, 8, 32, Math.PI), copperMat);
+    rib.scale.set(1.18, 0.46, 0.96);
+    rib.rotation.y = (r / 8) * Math.PI;
+    rib.position.set(0, FLOOR_Y + WALL_H + 0.45, 106);
     roofGroup.add(rib);
   }
+  const oculus = new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.38, 10, 24), copperMat);
+  oculus.rotation.x = Math.PI / 2;
+  oculus.position.set(0, FLOOR_Y + WALL_H + 9.2, 106);
+  roofGroup.add(oculus);
+
+  // (B) Central Frontier Wing Roof (z = 44..88): Twin Flat Copper-Trim Side Decks + Central Glass Barrel Vault!
+  [-36, 36].forEach((sx) => {
+    const sideDeck = new THREE.Mesh(new THREE.BoxGeometry(36, 0.5, 44), roofShellMat);
+    sideDeck.position.set(sx, FLOOR_Y + WALL_H + 0.3, 66);
+    sideDeck.castShadow = true;
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.65, 44.2), copperMat);
+    trim.position.set(sx + (sx < 0 ? -18.1 : 18.1), FLOOR_Y + WALL_H + 0.2, 66);
+    roofGroup.add(sideDeck, trim);
+  });
+
+  const spineVaultGeo = new THREE.CylinderGeometry(20.8, 20.8, 46, 20, 1, true, -Math.PI * 0.38, Math.PI * 0.76);
+  spineVaultGeo.rotateX(Math.PI / 2);
+  spineVaultGeo.scale(1, 0.25, 1);
+  const spineVault = new THREE.Mesh(spineVaultGeo, domeGlassMat);
+  spineVault.position.set(0, FLOOR_Y + WALL_H - 1.1, 66);
+  roofGroup.add(spineVault);
+
+  for (let rz = 46; rz <= 86; rz += 8) {
+    const archRib = new THREE.Mesh(new THREE.TorusGeometry(20.9, 0.24, 8, 24, Math.PI * 0.76), copperMat);
+    archRib.rotation.z = Math.PI * 0.12;
+    archRib.scale.set(1, 0.25, 1);
+    archRib.position.set(0, FLOOR_Y + WALL_H - 1.1, rz);
+    roofGroup.add(archRib);
+  }
+
+  // (C) Sculpted Sweeping Butterfly / Gull-Wing Roof Shells over Airside Concourse (z = 10..44)
+  [-1, 1].forEach((side) => {
+    const wingRoof = new THREE.Mesh(new THREE.BoxGeometry(62, 0.55, 35), roofShellMat);
+    wingRoof.position.set(side * 32, FLOOR_Y + WALL_H + 2.3, 27);
+    wingRoof.rotation.z = side * 0.085;
+    wingRoof.castShadow = true;
+
+    const wingEdgeN = new THREE.Mesh(new THREE.BoxGeometry(62.6, 0.65, 0.55), copperMat);
+    wingEdgeN.position.set(side * 32, FLOOR_Y + WALL_H + 2.3, 9.6);
+    wingEdgeN.rotation.z = side * 0.085;
+    const wingEdgeS = wingEdgeN.clone();
+    wingEdgeS.position.z = 44.4;
+
+    const tipCap = new THREE.Mesh(new THREE.CylinderGeometry(15.2, 15.2, 0.55, 24), roofShellMat);
+    tipCap.position.set(side * 54, FLOOR_Y + WALL_H + 4.1, 28);
+    tipCap.rotation.z = side * 0.085;
+
+    roofGroup.add(wingRoof, wingEdgeN, wingEdgeS, tipCap);
+  });
+
+  // Dramatic Central Copper Sky-Arch crowning Puerta A1
+  const centerArch = new THREE.Mesh(new THREE.TorusGeometry(19, 0.48, 10, 32, Math.PI), copperMat);
+  centerArch.scale.set(1, 0.44, 1);
+  centerArch.position.set(0, FLOOR_Y + WALL_H + 0.5, 12.2);
+  roofGroup.add(centerArch);
 
   group.add(roofGroup);
 

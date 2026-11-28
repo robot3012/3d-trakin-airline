@@ -25,22 +25,22 @@ export function buildRunwaysAndGround(scene) {
 
   const pedestalGeo = new THREE.BoxGeometry(baseWidth, 5, baseDepth);
   const pedestalMat = new THREE.MeshStandardMaterial({
-    color: 0x111827,
-    roughness: 0.75,
-    metalness: 0.25,
+    color: 0x1c1917,
+    roughness: 0.76,
+    metalness: 0.22,
   });
   const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
   pedestal.position.set(0, -2.55, baseCenterZ);
   pedestal.receiveShadow = true;
   group.add(pedestal);
 
-  // Architectural rim around the maqueta base (Peruvian red-cyan accent)
+  // Warm Copper-Gold architectural rim around the maqueta base
   const rimMat = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    emissive: 0x0ea5e9,
+    color: 0xf59e0b,
+    emissive: 0xb45309,
     emissiveIntensity: 0.35,
-    roughness: 0.3,
-    metalness: 0.7,
+    roughness: 0.32,
+    metalness: 0.72,
   });
   const rimFront = new THREE.Mesh(new THREE.BoxGeometry(baseWidth + 1.2, 0.35, 0.6), rimMat);
   rimFront.position.set(0, -0.25, baseCenterZ + baseDepth / 2);
@@ -52,11 +52,12 @@ export function buildRunwaysAndGround(scene) {
   rimRight.position.x = baseWidth / 2;
   group.add(rimFront, rimBack, rimLeft, rimRight);
 
-  // 2. Coastal Lima / Callao Airfield Terrain
+  // 2. Warm Mediterranean-Andean Highland Airfield Terrain
   const grassTex = createGrassTexture();
   const grassMat = new THREE.MeshStandardMaterial({
     map: grassTex,
-    roughness: 0.95,
+    color: 0xd6d3a8,
+    roughness: 0.94,
     metalness: 0.02,
   });
   const grass = new THREE.Mesh(new THREE.PlaneGeometry(baseWidth - 2, baseDepth - 2), grassMat);
@@ -91,35 +92,51 @@ export function buildRunwaysAndGround(scene) {
   group.add(taxiAlpha);
 
   const connectorXs = [-128, -50, 50, 128];
-  connectorXs.forEach((cx) => {
+  const yellowLineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+
+  // End perpendicular connectors A1 (-128) & A4 (+128) + Angled 45° Rapid-Exit Taxiways A2 & A3!
+  [-128, 128].forEach((cx) => {
     const conn = new THREE.Mesh(new THREE.PlaneGeometry(14, 38), asphaltMat);
     conn.rotation.x = -Math.PI / 2;
     conn.position.set(cx, 0.036, -74);
     conn.receiveShadow = true;
     group.add(conn);
 
-    if (Math.abs(cx) < 100) {
-      const apronConn = new THREE.Mesh(new THREE.PlaneGeometry(16, 14), asphaltMat);
-      apronConn.rotation.x = -Math.PI / 2;
-      apronConn.position.set(cx, 0.036, -48);
-      apronConn.receiveShadow = true;
-      group.add(apronConn);
-    }
-  });
-
-  // Yellow Taxiway Centerlines
-  const yellowLineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-  const mainTaxiLine = new THREE.Mesh(new THREE.PlaneGeometry(304, 0.55), yellowLineMat);
-  mainTaxiLine.rotation.x = -Math.PI / 2;
-  mainTaxiLine.position.set(0, 0.055, -56);
-  group.add(mainTaxiLine);
-
-  connectorXs.forEach((cx) => {
     const line = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 28), yellowLineMat);
     line.rotation.x = -Math.PI / 2;
     line.position.set(cx, 0.055, -70);
     group.add(line);
   });
+
+  [
+    { cx: -50, tilt: 0.42 },
+    { cx: 50, tilt: -0.42 },
+  ].forEach(({ cx, tilt }) => {
+    const rapid = new THREE.Mesh(new THREE.PlaneGeometry(14, 42), asphaltMat);
+    rapid.rotation.x = -Math.PI / 2;
+    rapid.rotation.z = tilt;
+    rapid.position.set(cx, 0.036, -74);
+    rapid.receiveShadow = true;
+    group.add(rapid);
+
+    const rapidLine = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 34), yellowLineMat);
+    rapidLine.rotation.x = -Math.PI / 2;
+    rapidLine.rotation.z = tilt;
+    rapidLine.position.set(cx, 0.055, -72);
+    group.add(rapidLine);
+
+    const apronConn = new THREE.Mesh(new THREE.PlaneGeometry(18, 14), asphaltMat);
+    apronConn.rotation.x = -Math.PI / 2;
+    apronConn.position.set(cx + (tilt > 0 ? 6 : -6), 0.036, -48);
+    apronConn.receiveShadow = true;
+    group.add(apronConn);
+  });
+
+  // Yellow Taxiway Alpha Centerline
+  const mainTaxiLine = new THREE.Mesh(new THREE.PlaneGeometry(304, 0.55), yellowLineMat);
+  mainTaxiLine.rotation.x = -Math.PI / 2;
+  mainTaxiLine.position.set(0, 0.055, -56);
+  group.add(mainTaxiLine);
 
   // Gate Lead-in Lines & Parking Stop Bars (Gates A1, A2, A3)
   const gateCenters = [-42, -4.2, 34];
@@ -436,37 +453,61 @@ export function buildRunwaysAndGround(scene) {
   buildRamp(-1);
   buildRamp(1);
 
-  // Iconic Welcome Gantry / Arch over Tourist Arrival ("JORGE PALACIOS • LIMA - PERÚ")
+  // Sculptural Curved Copper-Ring Welcome Arch over Tourist Arrival ("JORGE PALACIOS • LIMA - PERÚ")
   const archGroup = new THREE.Group();
   archGroup.position.set(0, 3.2, 148.5);
   const redPeruMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.35, metalness: 0.25 });
-  [-11.5, 11.5].forEach((ax) => {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.95, 7.2, 0.95), steelMat);
-    post.position.set(ax, 3.6, 0);
-    post.castShadow = true;
-    const redAccent = new THREE.Mesh(new THREE.BoxGeometry(1.02, 2.2, 1.02), redPeruMat);
-    redAccent.position.set(ax, 1.1, 0);
-    archGroup.add(post, redAccent);
-  });
-  const archBeam = new THREE.Mesh(new THREE.BoxGeometry(24.5, 1.85, 0.9), steelMat);
-  archBeam.position.set(0, 6.8, 0);
+  const copperTrimMat = new THREE.MeshStandardMaterial({ color: 0xc2652a, roughness: 0.34, metalness: 0.65 });
+  const archCopperRing = new THREE.Mesh(new THREE.TorusGeometry(12.2, 0.58, 10, 32, Math.PI), copperTrimMat);
+  archCopperRing.scale.set(1, 0.66, 1);
+  archGroup.add(archCopperRing);
+  const archBeam = new THREE.Mesh(new THREE.BoxGeometry(24.5, 1.85, 0.85), steelMat);
+  archBeam.position.set(0, 7.1, 0);
   archBeam.castShadow = true;
   const welcomeArchTex = createSignTexture(
     'AEROPUERTO INTERNACIONAL JORGE PALACIOS',
     'LIMA - PERÚ (LIM)  •  INGRESO DE PASAJEROS Y SALIDAS',
-    '#0b1d38',
-    '#dc2626'
+    '#1c1917',
+    '#f59e0b'
   );
   const archSignFront = new THREE.Mesh(
     new THREE.PlaneGeometry(22.6, 1.55),
     new THREE.MeshBasicMaterial({ map: welcomeArchTex })
   );
-  archSignFront.position.set(0, 6.8, 0.48);
+  archSignFront.position.set(0, 7.1, 0.46);
   const archSignBack = archSignFront.clone();
   archSignBack.rotation.y = Math.PI;
-  archSignBack.position.z = -0.48;
+  archSignBack.position.z = -0.46;
   archGroup.add(archBeam, archSignFront, archSignBack);
   group.add(archGroup);
+
+  // Turquoise Reflecting Pools & Stone Courtyards flanking Terminal East & West (x = ±70, z = 82)
+  const waterPoolMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0ea5e9,
+    roughness: 0.08,
+    metalness: 0.25,
+    transparent: true,
+    opacity: 0.84,
+  });
+  [-70, 70].forEach((cx) => {
+    const patio = new THREE.Mesh(new THREE.PlaneGeometry(24, 34), plazaTileMat);
+    patio.rotation.x = -Math.PI / 2;
+    patio.position.set(cx, 0.05, 82);
+    const poolFrame = new THREE.Mesh(new THREE.BoxGeometry(14, 0.55, 22), plazaTileMat);
+    poolFrame.position.set(cx, 0.28, 82);
+    const poolWater = new THREE.Mesh(new THREE.PlaneGeometry(12.5, 20.5), waterPoolMat);
+    poolWater.rotation.x = -Math.PI / 2;
+    poolWater.position.set(cx, 0.58, 82);
+    group.add(patio, poolFrame, poolWater);
+  });
+
+  // Sculptural Copper Compass Monument on Central Avenue Island at (0, 164)
+  const monumentRing = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.34, 10, 28), copperTrimMat);
+  monumentRing.position.set(0, 4.0, 164);
+  monumentRing.rotation.y = Math.PI / 4;
+  const monumentPed = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 6.0, 0.5, 24), plazaTileMat);
+  monumentPed.position.set(0, 0.25, 164);
+  group.add(monumentRing, monumentPed);
 
   // AeroDirecto Bus Shelter at (-18, 3.2, 150)
   const shelter = new THREE.Group();
@@ -842,27 +883,19 @@ export function buildRunwaysAndGround(scene) {
   zonesOverlayGroup.visible = true;
   group.add(zonesOverlayGroup);
 
-  // Coastal Lima Palm Trees along Av. Morales Duárez & Terminal Perimeter!
-  const palmTrunkMat = new THREE.MeshStandardMaterial({ color: 0x7c5c43, roughness: 0.9 });
-  const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x2f7d45, roughness: 0.8, side: THREE.DoubleSide });
+  // Slender Mediterranean Cypress Trees (distinct modern landscaping!)
+  const cypressTrunkMat = new THREE.MeshStandardMaterial({ color: 0x573b2c, roughness: 0.9 });
+  const cypressLeafMat = new THREE.MeshStandardMaterial({ color: 0x365314, roughness: 0.85 });
   const buildPalmTree = (tx, tz, yBase = 0) => {
-    const palm = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, 7.2, 8), palmTrunkMat);
-    trunk.position.y = 3.6;
-    trunk.castShadow = true;
-    palm.add(trunk);
-
-    for (let f = 0; f < 7; f++) {
-      const frond = new THREE.Mesh(new THREE.ConeGeometry(0.7, 3.4, 4), palmLeafMat);
-      const a = (f / 7) * Math.PI * 2;
-      frond.position.set(Math.cos(a) * 1.3, 7.2, Math.sin(a) * 1.3);
-      frond.rotation.z = -Math.PI * 0.38;
-      frond.rotation.y = -a;
-      frond.scale.set(0.35, 1, 0.7);
-      palm.add(frond);
-    }
-    palm.position.set(tx, yBase, tz);
-    group.add(palm);
+    const tree = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 1.8, 7), cypressTrunkMat);
+    trunk.position.y = 0.9;
+    const crown = new THREE.Mesh(new THREE.ConeGeometry(1.2, 7.2, 8), cypressLeafMat);
+    crown.position.y = 4.8;
+    crown.castShadow = true;
+    tree.add(trunk, crown);
+    tree.position.set(tx, yBase, tz);
+    group.add(tree);
   };
 
   [

@@ -12,9 +12,9 @@ export function buildAirportStructures(scene) {
   const group = new THREE.Group();
   group.name = 'AirportStructures';
 
-  const whiteConcreteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.62, metalness: 0.12 });
-  const lapBlueMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.35, metalness: 0.45 });
-  const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.65 });
+  const whiteConcreteMat = new THREE.MeshStandardMaterial({ color: 0xf5f0ea, roughness: 0.58, metalness: 0.12 });
+  const lapBlueMat = new THREE.MeshStandardMaterial({ color: 0xc2652a, roughness: 0.34, metalness: 0.62 }); // Sculptural Copper Accent
+  const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.42, metalness: 0.55 });
   const metalSilverMat = new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.25, metalness: 0.78 });
   const fireRedMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38, metalness: 0.25 });
   const fireLimeMat = new THREE.MeshStandardMaterial({ color: 0xa3e635, roughness: 0.35, metalness: 0.2 });
@@ -49,59 +49,68 @@ export function buildAirportStructures(scene) {
   };
 
   // =========================================================================
-  // 1. NUEVA TORRE DE CONTROL JORGE PALACIOS ("El Cerebro") at (92, 0, 18)
+  // 1. SCULPTURAL TULIP / HOURGLASS TORRE DE CONTROL JORGE PALACIOS at (92, 0, 18)
   // =========================================================================
   const tower = new THREE.Group();
+  tower.name = 'TorreDeControl';
   tower.position.set(92, 0, 18);
 
-  const towerBase = new THREE.Mesh(new THREE.BoxGeometry(20, 7.5, 16), whiteConcreteMat);
-  towerBase.position.y = 3.75;
+  const towerBase = new THREE.Mesh(new THREE.CylinderGeometry(11.2, 12.4, 6.2, 24), whiteConcreteMat);
+  towerBase.position.y = 3.1;
   towerBase.castShadow = true;
   towerBase.receiveShadow = true;
-  const baseBand = new THREE.Mesh(new THREE.BoxGeometry(20.2, 1.4, 16.2), lapBlueMat);
-  baseBand.position.y = 6.4;
+  const baseBand = new THREE.Mesh(new THREE.CylinderGeometry(11.5, 11.5, 1.2, 24), lapBlueMat);
+  baseBand.position.y = 5.6;
 
   // Clear Tower Identification Sign on Base
-  const atcSignTex = createSignTexture('TORRE DE CONTROL • ATC LIM', 'CORPAC / LAP  •  CONTROL DE TRÁFICO AÉREO', '#082f49', '#38bdf8');
+  const atcSignTex = createSignTexture('TORRE DE CONTROL • ATC LIM', 'CORPAC / LAP  •  CONTROL DE TRÁFICO AÉREO', '#1c1917', '#f59e0b');
   const atcSignW = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.2, 13.5), new THREE.MeshBasicMaterial({ map: atcSignTex }));
-  atcSignW.position.set(-10.2, 5.2, 0);
+  atcSignW.position.set(-11.6, 4.8, 0);
   const atcSignS = new THREE.Mesh(new THREE.BoxGeometry(15.5, 2.2, 0.28), new THREE.MeshBasicMaterial({ map: atcSignTex }));
-  atcSignS.position.set(0, 5.2, 8.2);
+  atcSignS.position.set(0, 4.8, 11.6);
   tower.add(towerBase, baseBand, atcSignW, atcSignS);
 
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 5.2, 34, 16), whiteConcreteMat);
-  shaft.position.y = 22.5;
+  // Sculptural Hourglass / Tulip Hyperboloid Shaft
+  const tulipPts = [
+    new THREE.Vector2(6.4, 6.2),
+    new THREE.Vector2(4.2, 16.0),
+    new THREE.Vector2(3.0, 26.0),
+    new THREE.Vector2(4.0, 35.0),
+    new THREE.Vector2(8.0, 42.0),
+  ];
+  const shaft = new THREE.Mesh(new THREE.LatheGeometry(tulipPts, 28), whiteConcreteMat);
   shaft.castShadow = true;
   tower.add(shaft);
 
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.42, 33, 1.1), lapBlueMat);
-    fin.position.set(Math.cos(a) * 4.3, 22.5, Math.sin(a) * 4.3);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.45, 35, 0.8), lapBlueMat);
+    fin.position.set(Math.cos(a) * 4.5, 24.0, Math.sin(a) * 4.5);
     fin.rotation.y = -a;
     tower.add(fin);
   }
 
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 4.4, 3.6, 16), darkMetalMat);
-  collar.position.y = 41.2;
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(8.8, 7.8, 1.8, 28), lapBlueMat);
+  collar.position.y = 42.6;
   collar.castShadow = true;
-  const lapRing = new THREE.Mesh(new THREE.CylinderGeometry(8.4, 8.2, 1.1, 16), lapBlueMat);
-  lapRing.position.y = 43.2;
-  tower.add(collar, lapRing);
+  tower.add(collar);
 
   const consoleMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
-  const consoleRing = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.0, 1.5, 14), consoleMat);
+  const consoleRing = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.0, 1.5, 20), consoleMat);
   consoleRing.position.y = 45.2;
   tower.add(consoleRing);
 
-  const glassCab = new THREE.Mesh(new THREE.CylinderGeometry(9.2, 7.6, 4.8, 16), towerGlassMat);
+  const glassCab = new THREE.Mesh(new THREE.CylinderGeometry(9.8, 8.4, 4.8, 28), towerGlassMat);
   glassCab.position.y = 46.2;
   tower.add(glassCab);
 
-  const cabRoof = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 9.8, 1.6, 16), whiteConcreteMat);
-  cabRoof.position.y = 49.4;
+  const cabRoof = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 11.4, 1.9, 28), darkMetalMat);
+  cabRoof.position.y = 49.5;
   cabRoof.castShadow = true;
-  tower.add(cabRoof);
+  const cabRoofTrim = new THREE.Mesh(new THREE.TorusGeometry(11.3, 0.26, 8, 28), lapBlueMat);
+  cabRoofTrim.rotation.x = Math.PI / 2;
+  cabRoofTrim.position.y = 48.6;
+  tower.add(cabRoof, cabRoofTrim);
 
   const radarPivot = new THREE.Group();
   radarPivot.position.set(0, 51.2, 0);
@@ -141,14 +150,19 @@ export function buildAirportStructures(scene) {
   const sideS = sideN.clone();
   sideS.position.z = 17;
 
-  const roofGeo = new THREE.CylinderGeometry(18, 18, 37, 20, 1, false, 0, Math.PI);
-  roofGeo.rotateZ(Math.PI / 2);
-  roofGeo.scale(1, 0.38, 1);
-  const hangarRoof = new THREE.Mesh(roofGeo, hangarRoofMat);
-  hangarRoof.position.set(0, 13.8, 0);
-  hangarRoof.castShadow = true;
+  // Distinct Modern Angular Sawtooth / Butterfly Truss Roof for MRO Hangar!
+  const hangarRoof = new THREE.Group();
+  [-11.5, 0, 11.5].forEach((rz) => {
+    const sawSlope = new THREE.Mesh(new THREE.BoxGeometry(37, 0.55, 13.0), hangarRoofMat);
+    sawSlope.position.set(0, 15.2, rz);
+    sawSlope.rotation.x = 0.24;
+    sawSlope.castShadow = true;
+    const sawGlass = new THREE.Mesh(new THREE.BoxGeometry(36.5, 2.8, 0.2), towerGlassMat);
+    sawGlass.position.set(0, 15.3, rz - 6.2);
+    hangarRoof.add(sawSlope, sawGlass);
+  });
 
-  const doorL = new THREE.Mesh(new THREE.BoxGeometry(0.8, 13.5, 7), fireRedMat);
+  const doorL = new THREE.Mesh(new THREE.BoxGeometry(0.8, 13.5, 7), lapBlueMat);
   doorL.position.set(17.8, 6.75, -13.5);
   const doorR = doorL.clone();
   doorR.position.z = 13.5;
@@ -204,12 +218,16 @@ export function buildAirportStructures(scene) {
   cargoPad.rotation.x = -Math.PI / 2;
   cargoPad.position.y = 0.04;
 
-  const warehouse = new THREE.Mesh(new THREE.BoxGeometry(44, 11, 28), hangarWallMat);
-  warehouse.position.set(0, 5.5, -8);
+  // Stepped 2-Tier Sculptural Cargo Warehouse
+  const warehouse = new THREE.Mesh(new THREE.BoxGeometry(44, 8.5, 28), whiteConcreteMat);
+  warehouse.position.set(0, 4.25, -8);
   warehouse.castShadow = true;
   warehouse.receiveShadow = true;
-  const whStripe = new THREE.Mesh(new THREE.BoxGeometry(44.4, 1.6, 28.4), lapBlueMat);
-  whStripe.position.set(0, 9.6, -8);
+  const whUpper = new THREE.Mesh(new THREE.BoxGeometry(28, 4.5, 18), darkMetalMat);
+  whUpper.position.set(-4, 10.75, -10);
+  const whStripe = new THREE.Mesh(new THREE.BoxGeometry(44.4, 1.4, 28.4), lapBlueMat);
+  whStripe.position.set(0, 7.8, -8);
+  cargoGroup.add(whUpper);
 
   const cargoSignTex = createSignTexture(
     'TERMINAL DE CARGA • CARGO LIM',
@@ -414,34 +432,43 @@ export function buildAirportStructures(scene) {
   bundE.position.x = 12;
   fuelStation.add(bundN, bundS, bundW, bundE);
 
-  // 3 Giant Vertical JET A-1 Storage Tanks inside the containment bund!
-  const tankXs = [-18, -6, 6];
-  tankXs.forEach((tx, idx) => {
-    const tCyl = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 9.2, 24), whiteConcreteMat);
-    tCyl.position.set(tx, 4.6, -9);
-    tCyl.castShadow = true;
-    const tStripe = new THREE.Mesh(new THREE.CylinderGeometry(4.64, 4.64, 1.2, 24), fireRedMat);
-    tStripe.position.set(tx, 7.6, -9);
-    const tDome = new THREE.Mesh(new THREE.ConeGeometry(4.75, 1.4, 24), metalSilverMat);
-    tDome.position.set(tx, 9.9, -9);
-    // Top safety handrail ring
-    const tRail = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.08, 6, 24), safetyYellowMat);
-    tRail.rotation.x = Math.PI / 2;
-    tRail.position.set(tx, 9.8, -9);
-    // Front label on each giant storage tank
+  // 2 Sculptural Spherical JET A-1 Hortonspheres on legs + 1 Horizontal Pressure Cylinder!
+  [-17, -4].forEach((tx, idx) => {
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(5.1, 24, 18), whiteConcreteMat);
+    sphere.position.set(tx, 6.2, -9);
+    sphere.castShadow = true;
+    const eqBand = new THREE.Mesh(new THREE.TorusGeometry(5.12, 0.24, 8, 28), fireRedMat);
+    eqBand.rotation.x = Math.PI / 2;
+    eqBand.position.set(tx, 6.2, -9);
+    for (let l = 0; l < 4; l++) {
+      const a = (l / 4) * Math.PI * 2 + Math.PI / 4;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 6.0, 8), darkMetalMat);
+      leg.position.set(tx + Math.cos(a) * 3.7, 3.0, -9 + Math.sin(a) * 3.7);
+      fuelStation.add(leg);
+    }
     const lbl = new THREE.Mesh(
       new THREE.PlaneGeometry(5.6, 2.0),
-      new THREE.MeshBasicMaterial({ map: createFuelTankLabelTexture(`TANQUE 0${idx + 1}`) })
+      new THREE.MeshBasicMaterial({ map: createFuelTankLabelTexture(`ESFERA 0${idx + 1}`) })
     );
-    lbl.position.set(tx, 4.8, -4.32);
-    // Steel pipeline running south from tank to the Loading Rack!
+    lbl.position.set(tx, 6.2, -3.55);
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 13.5, 10), metalSilverMat);
     pipe.rotation.x = Math.PI / 2;
     pipe.position.set(tx, 1.5, 2.2);
     const valve = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.08, 6, 12), fireRedMat);
     valve.position.set(tx, 1.85, 0.5);
-    fuelStation.add(tCyl, tStripe, tDome, tRail, lbl, pipe, valve);
+    fuelStation.add(sphere, eqBand, lbl, pipe, valve);
   });
+  const hTank = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 10.5, 20), whiteConcreteMat);
+  hTank.rotation.x = Math.PI / 2;
+  hTank.position.set(7.5, 3.8, -9);
+  hTank.castShadow = true;
+  const hStripe = new THREE.Mesh(new THREE.CylinderGeometry(2.64, 2.64, 1.4, 20), fireRedMat);
+  hStripe.rotation.x = Math.PI / 2;
+  hStripe.position.set(7.5, 3.8, -9);
+  const hPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 13.5, 10), metalSilverMat);
+  hPipe.rotation.x = Math.PI / 2;
+  hPipe.position.set(7.5, 1.5, 2.2);
+  fuelStation.add(hTank, hStripe, hPipe);
 
   // Main Collector Manifold Pipe connecting all 3 tanks into the Tanker Loading Island
   const manifold = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 28, 10), safetyYellowMat);
@@ -511,8 +538,10 @@ export function buildAirportStructures(scene) {
   const fireBldg = new THREE.Mesh(new THREE.BoxGeometry(28, 7.2, 16), whiteConcreteMat);
   fireBldg.position.set(0, 3.6, 5);
   fireBldg.castShadow = true;
-  const fireRedBand = new THREE.Mesh(new THREE.BoxGeometry(28.4, 1.8, 16.4), fireRedMat);
-  fireRedBand.position.set(0, 6.2, 5);
+  // Modern Slanted Cantilevered Red Firehouse Roof
+  const fireRedBand = new THREE.Mesh(new THREE.BoxGeometry(31, 0.85, 21), fireRedMat);
+  fireRedBand.position.set(0, 7.8, 3.8);
+  fireRedBand.rotation.x = 0.1;
 
   [-8.5, 0, 8.5].forEach((bx) => {
     const bay = new THREE.Mesh(new THREE.BoxGeometry(5.6, 4.6, 0.5), darkMetalMat);
@@ -520,8 +549,8 @@ export function buildAirportStructures(scene) {
     fireGroup.add(bay);
   });
 
-  const watchTower = new THREE.Mesh(new THREE.BoxGeometry(4.5, 11.5, 4.5), fireRedMat);
-  watchTower.position.set(12.2, 5.75, 5);
+  const watchTower = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.2, 12.2, 8), fireRedMat);
+  watchTower.position.set(12.8, 6.1, 4.5);
   const fireSignTex = createSignTexture(
     'ESTACIÓN DE BOMBEROS • SEI',
     'RESCATE ARFF  •  RESPUESTA < 2 MIN A PISTA 16L/34R',
