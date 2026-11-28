@@ -12,11 +12,9 @@ import {
   createTaxiwaySignTexture,
 } from '../utils/textures.js';
 
-// DISTINCT AIRPORT CAMPUS & AIRFIELD SHAPE:
-// - Warm Sandstone & Copper Architectural Base
-// - Angled 45° Rapid-Exit Taxiways (A2 / A3) + End Connectors (A1 / A4)
-// - Curved Semicircular Landside Plaza + Landscaped Roundabout Boulevard
-// - Two Open Side Courtyards with Turquoise Reflecting Pools flanking the Hourglass Terminal Spine
+// CLASSIC MAIN AIRFIELD & RECTANGULAR LANDSIDE DESIGN (swapped into Basic 09/27!)
+// - Dark navy pedestal with cyan rim, emerald grass, straight 90° taxiways, straight rectangular viaduct & parking, palm trees
+// - ZERO vehicles, all 20 Airside runway 09/27 markings intact!
 export function buildRunwaysAndGround(scene) {
   const group = new THREE.Group();
   group.name = 'AirportGroundAndRunways_09_27';
@@ -25,21 +23,20 @@ export function buildRunwaysAndGround(scene) {
   const baseDepth = 324;
   const baseCenterZ = 18;
 
-  // Warm Charcoal-Stone Pedestal with Copper Architectural Rim
   const pedestal = new THREE.Mesh(
     new THREE.BoxGeometry(baseWidth, 5, baseDepth),
-    new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.76, metalness: 0.22 })
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.72, metalness: 0.25 })
   );
   pedestal.position.set(0, -2.55, baseCenterZ);
   pedestal.receiveShadow = true;
   group.add(pedestal);
 
   const rimMat = new THREE.MeshStandardMaterial({
-    color: 0xf59e0b,
-    emissive: 0xb45309,
+    color: 0x22d3ee,
+    emissive: 0x0284c7,
     emissiveIntensity: 0.35,
-    roughness: 0.32,
-    metalness: 0.72,
+    roughness: 0.3,
+    metalness: 0.7,
   });
   const rimFront = new THREE.Mesh(new THREE.BoxGeometry(baseWidth + 1.2, 0.35, 0.6), rimMat);
   rimFront.position.set(0, -0.25, baseCenterZ + baseDepth / 2);
@@ -51,76 +48,65 @@ export function buildRunwaysAndGround(scene) {
   rimRight.position.x = baseWidth / 2;
   group.add(rimFront, rimBack, rimLeft, rimRight);
 
-  // 1. Warm Mediterranean Highland Terrain (distinct golden-olive ground tone)
+  // 1. Classic Green Airfield Grass
   const grass = new THREE.Mesh(
     new THREE.PlaneGeometry(baseWidth - 2, baseDepth - 2),
-    new THREE.MeshStandardMaterial({ map: createGrassTexture(), color: 0xd6d3a8, roughness: 0.94, metalness: 0.02 })
+    new THREE.MeshStandardMaterial({ map: createGrassTexture(), roughness: 0.94, metalness: 0.02 })
   );
   grass.rotation.x = -Math.PI / 2;
   grass.position.set(0, 0, baseCenterZ);
   grass.receiveShadow = true;
   group.add(grass);
 
-  // 2. Sweeping Curved-Edge Apron / Plataforma (Puertas 22, 16, 18)
-  const apronMat = new THREE.MeshStandardMaterial({ map: createApronTexture(), roughness: 0.86, metalness: 0.05 });
-  const apron = new THREE.Mesh(new THREE.PlaneGeometry(188, 60), apronMat);
+  // 2. Rectangular Concrete Apron / Plataforma
+  const apron = new THREE.Mesh(
+    new THREE.PlaneGeometry(178, 60),
+    new THREE.MeshStandardMaterial({ map: createApronTexture(), roughness: 0.88, metalness: 0.05 })
+  );
   apron.rotation.x = -Math.PI / 2;
   apron.position.set(0, 0.03, -17);
   apron.receiveShadow = true;
   group.add(apron);
 
-  // 3. Calles de Rodaje — Parallel Taxiway Alpha (z = -56) + End Connectors (A1, A4) + ANGLED 45° RAPID-EXIT TAXIWAYS (A2, A3)!
+  // 3. Classic Straight 90° Calles de Rodaje (Taxiway Alpha + Connectors A1–A4)
   const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x262d38, roughness: 0.9, metalness: 0.05 });
-  const yellowLineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-
   const taxiAlpha = new THREE.Mesh(new THREE.PlaneGeometry(320, 15), asphaltMat);
   taxiAlpha.rotation.x = -Math.PI / 2;
   taxiAlpha.position.set(0, 0.035, -56);
   taxiAlpha.receiveShadow = true;
   group.add(taxiAlpha);
 
+  const connectorXs = [-128, -50, 50, 128];
+  connectorXs.forEach((cx) => {
+    const conn = new THREE.Mesh(new THREE.PlaneGeometry(14, 38), asphaltMat);
+    conn.rotation.x = -Math.PI / 2;
+    conn.position.set(cx, 0.036, -74);
+    conn.receiveShadow = true;
+    group.add(conn);
+
+    if (Math.abs(cx) < 100) {
+      const apronConn = new THREE.Mesh(new THREE.PlaneGeometry(16, 14), asphaltMat);
+      apronConn.rotation.x = -Math.PI / 2;
+      apronConn.position.set(cx, 0.036, -48);
+      apronConn.receiveShadow = true;
+      group.add(apronConn);
+    }
+  });
+
+  const yellowLineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
   const mainTaxiLine = new THREE.Mesh(new THREE.PlaneGeometry(304, 0.55), yellowLineMat);
   mainTaxiLine.rotation.x = -Math.PI / 2;
   mainTaxiLine.position.set(0, 0.055, -56);
   group.add(mainTaxiLine);
 
-  // End perpendicular connectors A1 (-128) & A4 (+128)
-  [-128, 128].forEach((cx) => {
-    const conn = new THREE.Mesh(new THREE.PlaneGeometry(14, 38), asphaltMat);
-    conn.rotation.x = -Math.PI / 2;
-    conn.position.set(cx, 0.036, -74);
-    group.add(conn);
-
+  connectorXs.forEach((cx) => {
     const line = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 28), yellowLineMat);
     line.rotation.x = -Math.PI / 2;
     line.position.set(cx, 0.055, -70);
     group.add(line);
   });
 
-  // Distinct 45-degree High-Speed Rapid-Exit Taxiways A2 (West) & A3 (East)!
-  [
-    { cx: -50, tilt: 0.42 },
-    { cx: 50, tilt: -0.42 },
-  ].forEach(({ cx, tilt }) => {
-    const rapid = new THREE.Mesh(new THREE.PlaneGeometry(14, 42), asphaltMat);
-    rapid.rotation.x = -Math.PI / 2;
-    rapid.rotation.z = tilt;
-    rapid.position.set(cx, 0.036, -74);
-    group.add(rapid);
-
-    const rapidLine = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 34), yellowLineMat);
-    rapidLine.rotation.x = -Math.PI / 2;
-    rapidLine.rotation.z = tilt;
-    rapidLine.position.set(cx, 0.055, -72);
-    group.add(rapidLine);
-
-    const apronConn = new THREE.Mesh(new THREE.PlaneGeometry(18, 14), asphaltMat);
-    apronConn.rotation.x = -Math.PI / 2;
-    apronConn.position.set(cx + (tilt > 0 ? 6 : -6), 0.036, -48);
-    group.add(apronConn);
-  });
-
-  // Gate Lead-in Lines & Stop Bars (Puerta 22 at x=-42.6, Puerta 16 at x=-4.2, Puerta 18 at x=+34)
+  // Gate Lead-in Lines & Stop Bars (Puerta 22, Puerta 16, Puerta 18)
   const gateCenters = [-42.6, -4.2, 34];
   const redSafetyMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
   gateCenters.forEach((gx) => {
@@ -154,7 +140,6 @@ export function buildRunwaysAndGround(scene) {
   runway.receiveShadow = true;
   group.add(runway);
 
-  // ZONA DE PARADA (Stopways con chevrones amarillos >>>)
   const stopwayW = new THREE.Mesh(
     new THREE.PlaneGeometry(20, 32),
     new THREE.MeshStandardMaterial({ map: createStopwayChevronTexture(true), roughness: 0.9 })
@@ -169,7 +154,6 @@ export function buildRunwaysAndGround(scene) {
   stopwayE.position.set(168, 0.048, -92);
   group.add(stopwayW, stopwayE);
 
-  // Franja lateral (shoulders)
   const shoulderMat = new THREE.MeshStandardMaterial({ color: 0x333c48, roughness: 0.92 });
   const shoulderN = new THREE.Mesh(new THREE.PlaneGeometry(358, 3.8), shoulderMat);
   shoulderN.rotation.x = -Math.PI / 2;
@@ -178,21 +162,14 @@ export function buildRunwaysAndGround(scene) {
   shoulderS.position.z = -74.1;
   group.add(shoulderN, shoulderS);
 
-  // PUNTOS DE ESPERA (Pattern A + Cartel Rojo 09 - 27 + Luces Wig-Wag)
   const holdMarkingMat = new THREE.MeshStandardMaterial({ map: createHoldShortMarkingTexture(), roughness: 0.88 });
   const holdSignMat = new THREE.MeshBasicMaterial({ map: createRunwayHoldSignTexture('09 - 27') });
   const wigWagLights = [];
-  const holdSpecs = [
-    { cx: -128, code: 'A1', tilt: 0 },
-    { cx: -51.5, code: 'A2', tilt: 0.42 },
-    { cx: 51.5, code: 'A3', tilt: -0.42 },
-    { cx: 128, code: 'A4', tilt: 0 },
-  ];
+  const taxiCodes = ['A1', 'A2', 'A3', 'A4'];
 
-  holdSpecs.forEach(({ cx, code, tilt }) => {
+  connectorXs.forEach((cx, idx) => {
     const holdStrip = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.8), holdMarkingMat);
     holdStrip.rotation.x = -Math.PI / 2;
-    holdStrip.rotation.z = tilt;
     holdStrip.position.set(cx, 0.058, -70.6);
     group.add(holdStrip);
 
@@ -201,14 +178,14 @@ export function buildRunwaysAndGround(scene) {
     redBox.position.set(0, 0.85, 0);
     const twyBox = new THREE.Mesh(
       new THREE.BoxGeometry(1.5, 1.15, 0.25),
-      new THREE.MeshBasicMaterial({ map: createTaxiwaySignTexture(code, true) })
+      new THREE.MeshBasicMaterial({ map: createTaxiwaySignTexture(taxiCodes[idx], true) })
     );
     twyBox.position.set(-2.55, 0.85, 0);
     signBox.add(redBox, twyBox);
-    signBox.position.set(cx - 10.6, 0, -70.6);
+    signBox.position.set(cx - 10.2, 0, -70.6);
     group.add(signBox);
 
-    [-8.4, 8.4].forEach((ox) => {
+    [-8.0, 8.0].forEach((ox) => {
       const wgPole = new THREE.Mesh(
         new THREE.BoxGeometry(0.95, 0.55, 0.4),
         new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
@@ -225,7 +202,6 @@ export function buildRunwaysAndGround(scene) {
     });
   });
 
-  // Taxiway Alpha signs
   [-88, 0, 88].forEach((tx) => {
     const tSign = new THREE.Mesh(
       new THREE.BoxGeometry(1.6, 1.15, 0.25),
@@ -235,7 +211,6 @@ export function buildRunwaysAndGround(scene) {
     group.add(tSign);
   });
 
-  // Runway & Taxiway Edge Lights
   const bulbGeo = new THREE.SphereGeometry(0.28, 8, 8);
   const dummy = new THREE.Object3D();
 
@@ -273,7 +248,7 @@ export function buildRunwaysAndGround(scene) {
 
   const taxiPositions = [];
   for (let x = -150; x <= 150; x += 14) {
-    if (![-128, -50, 50, 128].some((cx) => Math.abs(x - cx) < 11)) {
+    if (!connectorXs.some((cx) => Math.abs(x - cx) < 9)) {
       taxiPositions.push([x, 0.3, -63.8]);
     }
     taxiPositions.push([x, 0.3, -48.2]);
@@ -307,7 +282,6 @@ export function buildRunwaysAndGround(scene) {
   }
   group.add(papiGroup);
 
-  // Approach Strobes (West of 09 Stopway)
   const approachStrobes = [];
   for (let i = 0; i < 6; i++) {
     const mat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
@@ -318,162 +292,136 @@ export function buildRunwaysAndGround(scene) {
   }
 
   // =========================================================================
-  // 5. OPEN LANDSCAPED SIDE COURTYARDS FLANKING THE HOURGLASS TERMINAL SPINE!
-  //    (x = -38 and x = +38, z = 55 — Turquoise Reflecting Pools + Cypress Trees)
+  // 5. CLASSIC STRAIGHT RECTANGULAR VIADUCT & PARKING LOT (ZERO cars!)
   // =========================================================================
-  const stoneTileMat = new THREE.MeshStandardMaterial({ color: 0xe7dfd5, roughness: 0.7 });
-  const waterMat = new THREE.MeshPhysicalMaterial({
-    color: 0x0ea5e9,
-    roughness: 0.08,
-    metalness: 0.25,
-    transparent: true,
-    opacity: 0.82,
-  });
-  const copperTrimMat = new THREE.MeshStandardMaterial({ color: 0xc2652a, roughness: 0.35, metalness: 0.6 });
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x232934, roughness: 0.9 });
+  const concreteMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.78 });
+  const plazaTileMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.68 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.72 });
+  const whiteRoadMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
 
-  [-38, 38].forEach((cx) => {
-    const patio = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), stoneTileMat);
-    patio.rotation.x = -Math.PI / 2;
-    patio.position.set(cx, 0.05, 55);
-    const poolFrame = new THREE.Mesh(new THREE.BoxGeometry(16, 0.55, 18), stoneTileMat);
-    poolFrame.position.set(cx, 0.28, 55);
-    const poolWater = new THREE.Mesh(new THREE.PlaneGeometry(14.5, 16.5), waterMat);
-    poolWater.rotation.x = -Math.PI / 2;
-    poolWater.position.set(cx, 0.58, 55);
-    group.add(patio, poolFrame, poolWater);
-  });
-
-  // =========================================================================
-  // 6. CURVED SEMICIRCULAR LANDSIDE PLAZA, ROUNDABOUT & PUBLIC ACCESS (z = 102..176)
-  // =========================================================================
-  const roadMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.9 });
-  const concreteMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.78 });
-  const steelMat = new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.35, metalness: 0.65 });
-  const whiteRoadMat = new THREE.MeshBasicMaterial({ color: 0xf5f5f4 });
-
-  // Ground-level Boulevard & Circular Entry Roundabout at (0, 152)
-  const lowerRoad = new THREE.Mesh(new THREE.PlaneGeometry(350, 14), roadMat);
+  const lowerRoad = new THREE.Mesh(new THREE.PlaneGeometry(350, 16), roadMat);
   lowerRoad.rotation.x = -Math.PI / 2;
-  lowerRoad.position.set(0, 0.04, 152);
+  lowerRoad.position.set(0, 0.04, 144);
   group.add(lowerRoad);
 
   for (let x = -164; x <= 164; x += 12) {
-    if (Math.abs(x) < 22) continue;
     const dash = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.35), whiteRoadMat);
     dash.rotation.x = -Math.PI / 2;
-    dash.position.set(x, 0.06, 152);
+    dash.position.set(x, 0.06, 144);
     group.add(dash);
   }
 
-  // Iconic Roundabout Ring + Copper Compass Sculpture at (0, 152)
-  const roundaboutAsphalt = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 0.08, 36), roadMat);
-  roundaboutAsphalt.position.set(0, 0.05, 152);
-  const roundaboutIsland = new THREE.Mesh(new THREE.CylinderGeometry(11, 11.4, 0.55, 32), stoneTileMat);
-  roundaboutIsland.position.set(0, 0.28, 152);
-  const roundaboutGrass = new THREE.Mesh(new THREE.CylinderGeometry(9.6, 9.6, 0.6, 32), new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.9 }));
-  roundaboutGrass.position.set(0, 0.32, 152);
-  const monument = new THREE.Mesh(new THREE.TorusGeometry(3.8, 0.38, 10, 28), copperTrimMat);
-  monument.position.set(0, 4.4, 152);
-  monument.rotation.y = Math.PI / 4;
-  group.add(roundaboutAsphalt, roundaboutIsland, roundaboutGrass, monument);
+  const parkingLot = new THREE.Mesh(new THREE.PlaneGeometry(140, 18), asphaltMat);
+  parkingLot.rotation.x = -Math.PI / 2;
+  parkingLot.position.set(0, 0.04, 165);
+  group.add(parkingLot);
 
-  // Twin Angled Wing Parking Bays flanking the Roundabout (zero cars, pure striped slots)
-  [-62, 62].forEach((px) => {
-    const lot = new THREE.Mesh(new THREE.PlaneGeometry(58, 18), asphaltMat);
-    lot.rotation.x = -Math.PI / 2;
-    lot.position.set(px, 0.04, 168);
-    group.add(lot);
-    for (let sx = -24; sx <= 24; sx += 6) {
-      const slot = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 14), whiteRoadMat);
-      slot.rotation.x = -Math.PI / 2;
-      slot.position.set(px + sx, 0.06, 168);
-      group.add(slot);
-    }
-  });
+  for (let px = -56; px <= 56; px += 8) {
+    const slotLine = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 14), whiteRoadMat);
+    slotLine.rotation.x = -Math.PI / 2;
+    slotLine.position.set(px, 0.06, 165);
+    group.add(slotLine);
+  }
 
-  // Curved Semicircular Elevated Drop-Off Plaza (y = 3.2, wrapping the South Rotunda!)
-  const plazaDeck = new THREE.Mesh(new THREE.CylinderGeometry(52, 53, 0.65, 40, 1, false, -Math.PI / 2, Math.PI), concreteMat);
-  plazaDeck.scale.set(1.22, 1, 0.62);
-  plazaDeck.position.set(0, 2.875, 102);
-  plazaDeck.receiveShadow = true;
-  group.add(plazaDeck);
+  const viaduct = new THREE.Mesh(new THREE.BoxGeometry(126, 0.65, 32), concreteMat);
+  viaduct.position.set(0, 2.875, 118);
+  viaduct.castShadow = true;
+  viaduct.receiveShadow = true;
+  group.add(viaduct);
 
-  const esplanadeWalk = new THREE.Mesh(new THREE.CylinderGeometry(36, 36, 0.08, 36, 1, false, -Math.PI / 2, Math.PI), stoneTileMat);
-  esplanadeWalk.scale.set(1.2, 1, 0.45);
-  esplanadeWalk.position.set(0, 3.22, 102);
-  group.add(esplanadeWalk);
+  const esplanade = new THREE.Mesh(new THREE.PlaneGeometry(124, 12), plazaTileMat);
+  esplanade.rotation.x = -Math.PI / 2;
+  esplanade.position.set(0, 3.22, 108);
+  group.add(esplanade);
 
-  // Curved upper access roadway strip + central zebra crosswalk straight into Main Doors
-  const upperRoad = new THREE.Mesh(new THREE.PlaneGeometry(92, 11), roadMat);
+  const upperRoad = new THREE.Mesh(new THREE.PlaneGeometry(124, 12), roadMat);
   upperRoad.rotation.x = -Math.PI / 2;
-  upperRoad.position.set(0, 3.23, 121);
+  upperRoad.position.set(0, 3.22, 120);
   group.add(upperRoad);
 
-  for (let cz = 116.2; cz <= 125.8; cz += 1.6) {
+  for (let cz = 114.6; cz <= 125.0; cz += 1.6) {
     const stripe = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 0.8), whiteRoadMat);
     stripe.rotation.x = -Math.PI / 2;
-    stripe.position.set(0, 3.25, cz);
+    stripe.position.set(0, 3.24, cz);
     group.add(stripe);
   }
 
-  // Support pillars & sweeping side ramps down to Ground Boulevard
+  const outerIsland = new THREE.Mesh(new THREE.PlaneGeometry(124, 8), plazaTileMat);
+  outerIsland.rotation.x = -Math.PI / 2;
+  outerIsland.position.set(0, 3.225, 130);
+  group.add(outerIsland);
+
+  const railingMat = new THREE.MeshPhysicalMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.36, roughness: 0.15 });
+  const railFront = new THREE.Mesh(new THREE.BoxGeometry(126, 1.1, 0.12), railingMat);
+  railFront.position.set(0, 3.75, 133.8);
+  group.add(railFront);
+
   const pillarGeo = new THREE.CylinderGeometry(0.65, 0.75, 2.9, 12);
-  [-48, -28, 0, 28, 48].forEach((px) => {
+  for (let x = -54; x <= 54; x += 18) {
     const p = new THREE.Mesh(pillarGeo, concreteMat);
-    p.position.set(px, 1.45, 127);
+    p.position.set(x, 1.45, 128);
     group.add(p);
-  });
+  }
 
   [-1, 1].forEach((dir) => {
-    const ramp = new THREE.Mesh(new THREE.BoxGeometry(34, 0.6, 11), concreteMat);
-    ramp.position.set(dir * 66, 1.45, 122);
-    ramp.rotation.z = -dir * Math.atan2(2.9, 34);
+    const ramp = new THREE.Mesh(new THREE.BoxGeometry(28, 0.6, 12), concreteMat);
+    ramp.position.set(dir * 76.5, 1.45, 121);
+    ramp.rotation.z = -dir * Math.atan2(2.9, 28);
     group.add(ramp);
   });
 
-  // Sculptural Copper & Stone Entry Arch Portal at (0, 3.2, 129)
+  // Classic Rectangular Welcome Arch
   const archGroup = new THREE.Group();
   archGroup.position.set(0, 3.2, 129);
-  const archRing = new THREE.Mesh(new THREE.TorusGeometry(11.5, 0.55, 10, 32, Math.PI), copperTrimMat);
-  archRing.scale.set(1, 0.65, 1);
-  archGroup.add(archRing);
-  const archBeam = new THREE.Mesh(new THREE.BoxGeometry(23.5, 1.8, 0.75), steelMat);
-  archBeam.position.set(0, 6.8, 0);
+  const archBlueMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.35 });
+  [-11, 11].forEach((ax) => {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.9, 6.8, 0.9), steelMat);
+    post.position.set(ax, 3.4, 0);
+    const accent = new THREE.Mesh(new THREE.BoxGeometry(0.96, 2.0, 0.96), archBlueMat);
+    accent.position.set(ax, 1.0, 0);
+    archGroup.add(post, accent);
+  });
+  const archBeam = new THREE.Mesh(new THREE.BoxGeometry(23.5, 1.8, 0.85), steelMat);
+  archBeam.position.set(0, 6.5, 0);
   const archTex = createSignTexture(
     '1) ENTRA AL AEROPUERTO • LADO TIERRA',
-    'AEROPUERTO ROTONDA 09/27  •  SALIDAS NACIONALES E INTERNACIONALES',
-    '#1c1917',
-    '#f59e0b'
+    'AEROPUERTO BÁSICO 09/27  •  SALIDAS NACIONALES E INTERNACIONALES',
+    '#071b33',
+    '#22d3ee'
   );
   const archSignF = new THREE.Mesh(new THREE.PlaneGeometry(21.8, 1.5), new THREE.MeshBasicMaterial({ map: archTex }));
-  archSignF.position.set(0, 6.8, 0.42);
+  archSignF.position.set(0, 6.5, 0.46);
   const archSignB = archSignF.clone();
   archSignB.rotation.y = Math.PI;
-  archSignB.position.z = -0.42;
+  archSignB.position.z = -0.46;
   archGroup.add(archBeam, archSignF, archSignB);
   group.add(archGroup);
 
-  // Mediterranean Slender Cypress Trees (distinct look vs palms & pines!)
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x573b2c, roughness: 0.9 });
-  const cypressMat = new THREE.MeshStandardMaterial({ color: 0x365314, roughness: 0.85 });
-  const buildCypress = (tx, tz) => {
-    const t = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 1.8, 7), trunkMat);
-    trunk.position.y = 0.9;
-    const crown = new THREE.Mesh(new THREE.ConeGeometry(1.15, 6.8, 8), cypressMat);
-    crown.position.y = 4.6;
-    crown.castShadow = true;
-    t.add(trunk, crown);
-    t.position.set(tx, 0, tz);
-    group.add(t);
+  // Classic Main Palm Trees
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7c5338, roughness: 0.9 });
+  const frondMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+  const buildPalm = (tx, tz) => {
+    const p = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.36, 7.2, 8), trunkMat);
+    trunk.position.y = 3.6;
+    p.add(trunk);
+    for (let f = 0; f < 6; f++) {
+      const a = (f / 6) * Math.PI * 2;
+      const frond = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 3.4), frondMat);
+      frond.position.set(Math.sin(a) * 1.4, 7.1, Math.cos(a) * 1.4);
+      frond.rotation.y = a;
+      frond.rotation.x = 0.38;
+      p.add(frond);
+    }
+    p.position.set(tx, 0, tz);
+    group.add(p);
   };
   [
-    [-48, 45], [-48, 65], [-28, 45], [-28, 65],
-    [48, 45], [48, 65], [28, 45], [28, 65],
-    [-26, 140], [26, 140], [-74, 134], [74, 134], [-96, 152], [96, 152],
-  ].forEach(([px, pz]) => buildCypress(px, pz));
+    [-82, 118], [-94, 134], [-78, 158], [82, 118], [94, 134], [78, 158],
+    [-46, 137], [46, 137], [-116, 62], [116, 98],
+  ].forEach(([px, pz]) => buildPalm(px, pz));
 
-  // Clear Outdoor Airside Signage
   const addOutdoorSign = (title, sub, x, y, z, accent = '#38bdf8', w = 12.0) => {
     const s = new THREE.Mesh(
       new THREE.PlaneGeometry(w, w * 0.22),
@@ -484,15 +432,14 @@ export function buildRunwaysAndGround(scene) {
     p.position.set(x, (y - 0.5) / 2, z);
     group.add(s, p);
   };
-  addOutdoorSign('PLATAFORMA / APRON', 'RAMPA DE AERONAVES • PUERTAS 22 Y 16', 54, 4.6, -24, '#38bdf8', 11.5);
-  addOutdoorSign('CALLE DE RODAJE • TAXIWAY ALPHA', 'SALIDAS RÁPIDAS A2/A3 ↔ PISTA 09/27', -16, 4.4, -46.5, '#facc15', 13.0);
+  addOutdoorSign('PLATAFORMA / APRON', 'RAMPA DE AERONAVES • PUERTAS 22 Y 16', 52, 4.6, -24, '#38bdf8', 11.5);
+  addOutdoorSign('CALLE DE RODAJE • TAXIWAY ALPHA', 'CONEXIÓN PLATAFORMA ↔ PISTA 09/27', -20, 4.4, -46.5, '#facc15', 12.5);
   addOutdoorSign('ZONA DE PARADA (STOPWAY)', 'CHEVRONES AMARILLOS DE EMERGENCIA', -168, 4.6, -73.0, '#facc15', 12.0);
   addOutdoorSign('SEÑAL ANTERIOR + UMBRAL DESPLAZADO', 'FLECHAS BLANCAS + BARRA + UMBRAL 09', -142, 5.2, -112.5, '#38bdf8', 15.0);
   addOutdoorSign('PISTA 09/27 • PUNTO DE VISADA', '3 RAYAS → GRANDE → 2 → 1 • EJE Y FRANJA LATERAL', -72, 5.2, -112.5, '#38bdf8', 15.0);
   addOutdoorSign('LUCES PAPI (2 BLANCAS • 2 ROJAS)', 'INDICADOR DE SENDA (4 LUCES)', -76, 4.2, -62.2, '#ef4444', 12.5);
-  addOutdoorSign('PUNTO DE ESPERA • 09 - 27', '2 CONTINUAS + 2 DISCONTINUAS + WIG-WAG', -51.5, 4.2, -67.2, '#ef4444', 13.5);
+  addOutdoorSign('PUNTO DE ESPERA • 09 - 27', '2 CONTINUAS + 2 DISCONTINUAS + WIG-WAG', -50, 4.2, -67.2, '#ef4444', 13.5);
 
-  // Apron Floodlights
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6, roughness: 0.4 });
   const lampHeadMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 });
   const floodLights = [];
@@ -508,7 +455,6 @@ export function buildRunwaysAndGround(scene) {
     floodLights.push(pt);
   });
 
-  // 2-Zone Overlay (LANDSIDE vs AIRSIDE)
   const zonesOverlayGroup = new THREE.Group();
   zonesOverlayGroup.name = 'ExpositionZonesOverlay';
 
@@ -551,7 +497,7 @@ export function buildRunwaysAndGround(scene) {
     zonesOverlayGroup.add(board, pole);
   };
 
-  addFloatingZoneBanner('L', 'LANDSIDE', 'ENTRADA → CHECK-IN → MIGRACIONES → SEGURIDAD', '#052e16', '#10b981', 0, 28, 122);
+  addFloatingZoneBanner('L', 'LANDSIDE', 'ENTRADA → CHECK-IN → MIGRACIONES → SEGURIDAD', '#052e16', '#10b981', 0, 26, 118);
   addFloatingZoneBanner('A', 'AIRSIDE', 'PUERTAS 22 & 16 • PISTA 09/27 • ILS • VOR • TORRE', '#082f49', '#38bdf8', 0, 32, -55);
 
   group.add(zonesOverlayGroup);

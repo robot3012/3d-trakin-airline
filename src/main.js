@@ -627,21 +627,19 @@ focusRing.visible = false;
 scene.add(focusRing);
 let focusRingTimer = 0;
 
-// Solid building exclusion AABBs for Hourglass / T-Rotunda 09/27 Airport layout
+// Solid building exclusion AABBs for Classic Rectangular Basic 09/27 Airport layout
 const BUILDING_OBSTACLES = [
-  { xMin: -68, xMax: 68, yMin: 0, yMax: 18, zMin: 9.5, zMax: 40.5 },        // Airside Gull-Wing Concourse
-  { xMin: -21, xMax: 21, yMin: 0, yMax: 16, zMin: 38, zMax: 72 },           // Narrow Glass Spine
-  { xMin: -48, xMax: 48, yMin: 0, yMax: 21, zMin: 72, zMax: 108 },          // South Domed Entry Rotunda
-  { xMin: 106, xMax: 146, yMin: 0, yMax: 19, zMin: -34, zMax: 6 },          // East-North Mantenimiento y Hangares
-  { xMin: -146, xMax: -98, yMin: 0, yMax: 16, zMin: 20, zMax: 58 },         // West-South Terminal de Carga
-  { xMin: -146, xMax: -110, yMin: 0, yMax: 14, zMin: -48, zMax: -22 },      // West-North Bomberos SEI
-  { xMin: 70, xMax: 94, yMin: 0, yMax: 50, zMin: 6, zMax: 30 },             // East Tulip Torre de Control
-  { xMin: 128, xMax: 168, yMin: 0, yMax: 14, zMin: 24, zMax: 62 },          // East-South Granja Combustible JET A-1
+  { xMin: -58, xMax: 58, yMin: 0, yMax: 16.5, zMin: 7.5, zMax: 106.5 },     // Rectangular Terminal 09/27
+  { xMin: -134, xMax: -90, yMin: 0, yMax: 18, zMin: -34, zMax: 6 },         // Mantenimiento y Hangares
+  { xMin: 98, xMax: 146, yMin: 0, yMax: 15, zMin: 20, zMax: 58 },           // Terminal de Carga (East)
+  { xMin: 110, xMax: 144, yMin: 0, yMax: 13, zMin: -46, zMax: -24 },        // Bomberos SEI
+  { xMin: -92, xMax: -68, yMin: 0, yMax: 50, zMin: 14, zMax: 34 },          // Torre de Control (West)
+  { xMin: -174, xMax: -134, yMin: 0, yMax: 12, zMin: -63, zMax: -43 },      // Tanques Combustible JET A-1
 ];
 
 function isInsideBuildingObstacle(pt, ignoreTerminal = false) {
   for (let i = 0; i < BUILDING_OBSTACLES.length; i++) {
-    if (ignoreTerminal && i < 3) continue;
+    if (ignoreTerminal && i === 0) continue;
     const b = BUILDING_OBSTACLES[i];
     if (pt.x >= b.xMin && pt.x <= b.xMax && pt.y >= b.yMin && pt.y <= b.yMax && pt.z >= b.zMin && pt.z <= b.zMax) {
       return true;

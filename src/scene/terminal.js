@@ -8,38 +8,38 @@ import {
   createSpaceTagTexture,
 } from '../utils/textures.js';
 
-// DISTINCT ARCHITECTURAL SHAPE: "Hourglass / T-Rotunda + Butterfly Gull-Wing Concourse"
-// - South Circular Domed Atrium Rotunda (Check-in & Entry Hall, z = 72..102)
-// - Narrow Glazed Central Spine (Migraciones & Seguridad, x ∈ [-20, +20], z = 38..72) with open side courtyards
-// - Wide Sweeping Gull-Wing Airside Concourse (Sala Nacional Puerta 22 & Sala Internacional Puerta 16, x ∈ [-58, +58], z = 12..38)
-// - Pure static architecture (ZERO people, ZERO moving vehicles)
+// CLASSIC RECTANGULAR / BOX ARCHITECTURE (swapped from main's classic design)
+// Keeps exact 6 Basic LANDSIDE steps, ZERO people, ZERO vehicles!
 export function buildTerminal(scene) {
   const group = new THREE.Group();
-  group.name = 'AirportTerminal_Rotunda_09_27';
+  group.name = 'AirportTerminal_Basic_09_27';
 
+  // Classic Rectangular Footprint: x ∈ [-54, +54] (108m wide), z ∈ [12, 102] (90m deep)
   const FLOOR_Y = 3.2;
   const WALL_H = 7.0;
   const Z_MIN = 12;
   const Z_MAX = 102;
+  const DEPTH = Z_MAX - Z_MIN; // 90m
+  const Z_MID = (Z_MIN + Z_MAX) / 2; // 57
 
-  // Distinct Warm Modern Architectural Palette (Travertine White + Copper/Terracotta + Deep Sapphire)
-  const floorMat = new THREE.MeshStandardMaterial({ map: createTerrazzoTexture(), roughness: 0.3, metalness: 0.08 });
-  const warmStoneMat = new THREE.MeshStandardMaterial({ color: 0xe7dfd5, roughness: 0.65, metalness: 0.08 });
-  const plinthMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.78, metalness: 0.2 });
-  const copperMat = new THREE.MeshStandardMaterial({ color: 0xc2652a, roughness: 0.34, metalness: 0.65 });
-  const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.32, metalness: 0.72 });
+  const floorMat = new THREE.MeshStandardMaterial({ map: createTerrazzoTexture(), roughness: 0.32, metalness: 0.1 });
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0xb47843, roughness: 0.65, metalness: 0.05 });
+  const lowerSubMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.78, metalness: 0.25 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.58, metalness: 0.12 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.32, metalness: 0.75 });
+  const tealMat = new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35, metalness: 0.3 });
   const amberMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.35, metalness: 0.25 });
   const blueMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.25 });
-  const darkDeskMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.45 });
+  const darkDeskMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45 });
   const beltMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
   const trayMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 });
-  const metalChromeMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.25, metalness: 0.8 });
+  const metalChromeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.8 });
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xdbeafe,
+    color: 0xbfe3ff,
     transparent: true,
     opacity: 0.3,
     roughness: 0.08,
-    metalness: 0.14,
+    metalness: 0.12,
     depthWrite: false,
   });
 
@@ -82,73 +82,40 @@ export function buildTerminal(scene) {
     }
   };
 
-  // =========================================================================
-  // 1. SCULPTURAL 3-PART HOURGLASS / T-ROTUNDA FLOORPLATE & PLINTH
-  // =========================================================================
-  const addFootprintBlock = (w, d, cx, cz) => {
-    const base = new THREE.Mesh(new THREE.BoxGeometry(w, 3.05, d), plinthMat);
-    base.position.set(cx, 1.525, cz);
-    base.receiveShadow = true;
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), floorMat);
-    slab.position.set(cx, FLOOR_Y - 0.1, cz);
-    slab.receiveShadow = true;
-    group.add(base, slab);
-  };
-
-  // (A) South Check-in & Entry Rotunda Wing: x ∈ [-46, +46] (92m), z ∈ [72, 102] (30m) + Curved Semicircular Entry Apron
-  addFootprintBlock(92, 30, 0, 87);
-  const entryCylBase = new THREE.Mesh(new THREE.CylinderGeometry(24, 24.5, 3.05, 32, 1, false, -Math.PI / 2, Math.PI), plinthMat);
-  entryCylBase.position.set(0, 1.525, 96);
-  const entryCylFloor = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 0.2, 32, 1, false, -Math.PI / 2, Math.PI), floorMat);
-  entryCylFloor.position.set(0, FLOOR_Y - 0.1, 96);
-  group.add(entryCylBase, entryCylFloor);
-
-  // (B) Narrow Central Glass Bridge Spine (Migraciones & Seguridad): x ∈ [-20, +20] (40m!), z ∈ [38, 72] (34m)
-  addFootprintBlock(40, 34, 0, 55);
-
-  // (C) Wide Sweeping Airside Concourse Pier (Puerta 22 & Puerta 16): x ∈ [-56, +56] (112m), z ∈ [12, 38] (26m)
-  addFootprintBlock(112, 26, 0, 25);
-
-  // Rounded Architectural Wingtip Endcaps at West (x = -56) and East (x = +56) of Airside Concourse!
-  [-56, 56].forEach((ex) => {
-    const capBase = new THREE.Mesh(new THREE.CylinderGeometry(13, 13.4, 3.05, 24), plinthMat);
-    capBase.position.set(ex, 1.525, 25);
-    const capFloor = new THREE.Mesh(new THREE.CylinderGeometry(13, 13, 0.2, 24), floorMat);
-    capFloor.position.set(ex, FLOOR_Y - 0.1, 25);
-    const capGlass = new THREE.Mesh(new THREE.CylinderGeometry(12.8, 12.8, WALL_H, 24, 1, true), glassMat);
-    capGlass.position.set(ex, FLOOR_Y + WALL_H / 2, 25);
-    const capRing = new THREE.Mesh(new THREE.TorusGeometry(12.9, 0.24, 8, 28), copperMat);
-    capRing.rotation.x = Math.PI / 2;
-    capRing.position.set(ex, FLOOR_Y + WALL_H, 25);
-    group.add(capBase, capFloor, capGlass, capRing);
-  });
+  // 1. Classic Rectangular Base Substructure & Floor (108m x 90m)
+  const lowerBase = new THREE.Mesh(new THREE.BoxGeometry(108, 3.05, DEPTH), lowerSubMat);
+  lowerBase.position.set(0, 1.525, Z_MID);
+  lowerBase.receiveShadow = true;
+  lowerBase.castShadow = true;
+  const concourseFloor = new THREE.Mesh(new THREE.BoxGeometry(108, 0.2, DEPTH), floorMat);
+  concourseFloor.position.set(0, FLOOR_Y - 0.1, Z_MID);
+  concourseFloor.receiveShadow = true;
+  group.add(lowerBase, concourseFloor);
 
   // Colored Airside Floor Zones (Amber = Sala Nacional Puerta 22 | Blue = Sala Internacional Puerta 16)
   const natFloorTint = new THREE.Mesh(
-    new THREE.PlaneGeometry(45, 24),
-    new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.65, transparent: true, opacity: 0.48 })
+    new THREE.PlaneGeometry(46, 26),
+    new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.65, transparent: true, opacity: 0.45 })
   );
   natFloorTint.rotation.x = -Math.PI / 2;
-  natFloorTint.position.set(-34, FLOOR_Y + 0.015, 25);
+  natFloorTint.position.set(-30, FLOOR_Y + 0.015, 25);
 
   const intFloorTint = new THREE.Mesh(
-    new THREE.PlaneGeometry(62, 24),
-    new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.65, transparent: true, opacity: 0.48 })
+    new THREE.PlaneGeometry(58, 26),
+    new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.65, transparent: true, opacity: 0.45 })
   );
   intFloorTint.rotation.x = -Math.PI / 2;
-  intFloorTint.position.set(22, FLOOR_Y + 0.015, 25);
+  intFloorTint.position.set(24, FLOOR_Y + 0.015, 25);
   group.add(natFloorTint, intFloorTint);
 
-  // =========================================================================
-  // 2. CURTAIN WALLS FOLLOWING THE DISTINCT HOURGLASS / T-ROTUNDA SHAPE
-  // =========================================================================
-  const addGlassSegmentX = (x1, x2, z, yBot = FLOOR_Y, h = WALL_H) => {
+  // 2. Classic Rectangular Glass Curtain Walls & Solid End Walls
+  const addGlassSegment = (x1, x2, z, yBot = FLOOR_Y, h = WALL_H) => {
     const w = Math.abs(x2 - x1);
     if (w < 0.1) return;
     const cx = (x1 + x2) / 2;
     const panel = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.16), glassMat);
     panel.position.set(cx, yBot + h / 2, z);
-    const topBeam = new THREE.Mesh(new THREE.BoxGeometry(w, 0.26, 0.3), copperMat);
+    const topBeam = new THREE.Mesh(new THREE.BoxGeometry(w, 0.24, 0.28), steelMat);
     topBeam.position.set(cx, yBot + h, z);
     const botBeam = new THREE.Mesh(new THREE.BoxGeometry(w, 0.22, 0.28), steelMat);
     botBeam.position.set(cx, yBot + 0.11, z);
@@ -161,80 +128,49 @@ export function buildTerminal(scene) {
     }
   };
 
-  const addGlassSegmentZ = (x, z1, z2, yBot = FLOOR_Y, h = WALL_H) => {
-    const d = Math.abs(z2 - z1);
-    if (d < 0.1) return;
-    const cz = (z1 + z2) / 2;
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.16, h, d), glassMat);
-    panel.position.set(x, yBot + h / 2, cz);
-    const topBeam = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, d), copperMat);
-    topBeam.position.set(x, yBot + h, cz);
-    const botBeam = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, d), steelMat);
-    botBeam.position.set(x, yBot + 0.11, cz);
-    group.add(panel, topBeam, botBeam);
-    const cols = Math.max(1, Math.round(d / 6));
-    for (let i = 0; i <= cols; i++) {
-      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.26, h, 0.16), steelMat);
-      mullion.position.set(x, yBot + h / 2, z1 + (d * i) / cols);
-      group.add(mullion);
-    }
-  };
-
-  // South Main Entrance Wall (z = 102, x ∈ [-46, +46]) + Arched Entry Portal
-  addGlassSegmentX(-46, -6.5, Z_MAX);
-  addGlassSegmentX(6.5, 46, Z_MAX);
-  addGlassSegmentX(-6.5, 6.5, Z_MAX, FLOOR_Y + 3.8, WALL_H - 3.8);
-  const doorHeader = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.4, 0.5), copperMat);
-  doorHeader.position.set(0, FLOOR_Y + 3.8, Z_MAX);
-
-  // Curved Arch Canopy projecting over Landside Entrance
-  const archCanopy = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 0.45, 28, 1, false, -Math.PI / 2, Math.PI), warmStoneMat);
-  archCanopy.position.set(0, FLOOR_Y + 5.2, Z_MAX);
-  const archRim = new THREE.Mesh(new THREE.TorusGeometry(16, 0.26, 8, 28, Math.PI), copperMat);
-  archRim.rotation.x = Math.PI / 2;
-  archRim.position.set(0, FLOOR_Y + 5.2, Z_MAX);
+  // South Main Entrance Wall (z = 102) with classic rectangular wood-soffit canopy
+  addGlassSegment(-54, -6.5, Z_MAX);
+  addGlassSegment(6.5, 54, Z_MAX);
+  addGlassSegment(-6.5, 6.5, Z_MAX, FLOOR_Y + 3.6, WALL_H - 3.6);
+  const doorHeader = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.36, 0.45), tealMat);
+  doorHeader.position.set(0, FLOOR_Y + 3.6, Z_MAX);
+  const canopyTop = new THREE.Mesh(new THREE.BoxGeometry(44, 0.36, 9.0), steelMat);
+  canopyTop.position.set(0, FLOOR_Y + 4.9, Z_MAX + 4.5);
+  const canopyWood = new THREE.Mesh(new THREE.BoxGeometry(43.2, 0.18, 8.6), woodMat);
+  canopyWood.position.set(0, FLOOR_Y + 4.65, Z_MAX + 4.5);
   const entranceSign = new THREE.Mesh(
-    new THREE.BoxGeometry(18.5, 2.3, 0.24),
-    new THREE.MeshBasicMaterial({ map: createSignTexture('AEROPUERTO ROTONDA 09/27', '1) ENTRADA PRINCIPAL • LADO TIERRA', '#1c1917', '#f59e0b') })
+    new THREE.BoxGeometry(18, 2.3, 0.24),
+    new THREE.MeshBasicMaterial({ map: createSignTexture('AEROPUERTO BÁSICO 09/27', '1) ENTRADA PRINCIPAL • LADO TIERRA', '#071b33', '#22d3ee') })
   );
-  entranceSign.position.set(0, FLOOR_Y + 6.6, Z_MAX + 8.5);
-  group.add(doorHeader, archCanopy, archRim, entranceSign);
+  entranceSign.position.set(0, FLOOR_Y + 6.2, Z_MAX + 5.0);
+  group.add(doorHeader, canopyTop, canopyWood, entranceSign);
 
-  // Check-in Rotunda East & West Walls + Step-in shoulders at z = 72
-  addGlassSegmentZ(-46, 72, 102);
-  addGlassSegmentZ(46, 72, 102);
-  addGlassSegmentX(-46, -20, 72);
-  addGlassSegmentX(20, 46, 72);
-
-  // Narrow Glass Bridge Spine Side Walls (x = -20 and x = +20, z = 38..72) overlooking Open Side Courtyards!
-  addGlassSegmentZ(-20, 38, 72);
-  addGlassSegmentZ(20, 38, 72);
-
-  // Concourse Step-out South Walls (z = 38, x = -56..-20 and +20..+56)
-  addGlassSegmentX(-56, -20, 38);
-  addGlassSegmentX(20, 56, 38);
-
-  // North Airside Panoramic Facade (z = 12, x ∈ [-56, +56]) with Portals for Puerta 22 (x=-38), Puerta 16 (x=0), Puerta 18 (x=+38)
-  addGlassSegmentX(-56, -39.6, Z_MIN);
-  addGlassSegmentX(-36.4, -1.6, Z_MIN);
-  addGlassSegmentX(1.6, 36.4, Z_MIN);
-  addGlassSegmentX(39.6, 56, Z_MIN);
+  // North Airside Panoramic Facade (z = 12)
+  addGlassSegment(-54, -39.6, Z_MIN);
+  addGlassSegment(-36.4, -1.6, Z_MIN);
+  addGlassSegment(1.6, 36.4, Z_MIN);
+  addGlassSegment(39.6, 54, Z_MIN);
   [-38, 0, 38].forEach((gx) => {
-    addGlassSegmentX(gx - 1.6, gx + 1.6, Z_MIN, FLOOR_Y + 3.0, WALL_H - 3.0);
-    const frameTop = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.3, 0.42), gx < 0 ? amberMat : blueMat);
+    addGlassSegment(gx - 1.6, gx + 1.6, Z_MIN, FLOOR_Y + 3.0, WALL_H - 3.0);
+    const frameTop = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.28, 0.4), gx < 0 ? amberMat : blueMat);
     frameTop.position.set(gx, FLOOR_Y + 3.0, Z_MIN);
     group.add(frameTop);
   });
 
-  // Sculptural Y-Branching Interior Architectural Columns
-  const colGeo = new THREE.CylinderGeometry(0.36, 0.46, WALL_H, 12);
-  [[-38, 86], [-18, 86], [18, 86], [38, 86], [-18, 56], [18, 56], [-44, 24], [-18, 24], [18, 24], [44, 24]].forEach(([cx, cz]) => {
-    const col = new THREE.Mesh(colGeo, warmStoneMat);
-    col.position.set(cx, FLOOR_Y + WALL_H / 2, cz);
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.38, 0.8, 12), copperMat);
-    cap.position.set(cx, FLOOR_Y + WALL_H - 0.4, cz);
-    group.add(col, cap);
+  [-54, 54].forEach((wx) => {
+    const endWall = new THREE.Mesh(new THREE.BoxGeometry(0.45, WALL_H, DEPTH), wallMat);
+    endWall.position.set(wx, FLOOR_Y + WALL_H / 2, Z_MID);
+    group.add(endWall);
   });
+
+  const colGeo = new THREE.CylinderGeometry(0.42, 0.48, WALL_H, 12);
+  for (const cx of [-44, -22, 22, 44]) {
+    for (const cz of [20, 40, 62, 84]) {
+      const col = new THREE.Mesh(colGeo, wallMat);
+      col.position.set(cx, FLOOR_Y + WALL_H / 2, cz);
+      group.add(col);
+    }
+  }
 
   // =========================================================================
   // PASO 1: ENTRA AL AEROPUERTO — HALL PRINCIPAL & FIDS (z = 90..102)
@@ -247,7 +183,7 @@ export function buildTerminal(scene) {
   fidsBack.rotation.y = Math.PI;
   fidsBack.position.z = 94.3;
   group.add(fidsFrame, fidsFront, fidsBack);
-  addSpaceLabel('1) ENTRA AL AEROPUERTO', 'LADO TIERRA • ROTONDA DE INGRESO Y PANTALLAS', 0, FLOOR_Y + 3.4, 99.5, '#10b981', 6.8);
+  addSpaceLabel('1) ENTRA AL AEROPUERTO', 'LADO TIERRA • PANTALLAS DE VUELOS', 0, FLOOR_Y + 3.4, 99.5, '#10b981', 6.4);
 
   // =========================================================================
   // PASO 2: CHECK-IN — DEJAS TU MALETA Y TE DAN TU BOARDING PASS (z = 74..90)
@@ -263,13 +199,12 @@ export function buildTerminal(scene) {
       trim.position.set(dx, FLOOR_Y + 0.96, 78.5);
       const mon = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.45, 0.08), monitorMat);
       mon.position.set(dx - 0.5, FLOOR_Y + 1.42, 78.35);
-      const bp = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.16), warmStoneMat);
+      const bp = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.16), wallMat);
       bp.position.set(dx + 0.4, FLOOR_Y + 1.18, 78.8);
       const belt = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.36, 3.6), beltMat);
       belt.position.set(dx + 1.85, FLOOR_Y + 0.18, 77.8);
       group.add(desk, trim, mon, bp, belt);
 
-      // Static suitcase placed on conveyor belt
       if (i % 2 === 0) {
         const staticBag = new THREE.Mesh(bagGeo, bagColors[(i + Math.abs(startX)) % bagColors.length]);
         staticBag.position.set(dx + 1.85, FLOOR_Y + 0.64, 78.0);
@@ -278,18 +213,18 @@ export function buildTerminal(scene) {
     }
     const bankW = count * 4.0;
     const centerX = startX + (count - 1) * 2.0 + 0.4;
-    const backdrop = new THREE.Mesh(new THREE.BoxGeometry(bankW, 3.5, 0.35), warmStoneMat);
+    const backdrop = new THREE.Mesh(new THREE.BoxGeometry(bankW, 3.5, 0.35), wallMat);
     backdrop.position.set(centerX, FLOOR_Y + 1.75, 75.8);
     const sign = new THREE.Mesh(
       new THREE.BoxGeometry(bankW * 0.84, 1.3, 0.16),
-      new THREE.MeshBasicMaterial({ map: createSignTexture(label, sub, '#1c1917', `#${colorHex.toString(16).padStart(6, '0')}`) })
+      new THREE.MeshBasicMaterial({ map: createSignTexture(label, sub, '#0f172a', `#${colorHex.toString(16).padStart(6, '0')}`) })
     );
     sign.position.set(centerX, FLOOR_Y + 2.8, 76.05);
     group.add(backdrop, sign);
   };
 
-  buildCheckInBank(-38, 6, '2) CHECK-IN • VUELOS NACIONALES', 'DEJAS TU MALETA • RECIBES BOARDING PASS', 0xd97706);
-  buildCheckInBank(14, 6, '2) CHECK-IN • VUELOS INTERNACIONALES', 'DEJAS TU MALETA • RECIBES BOARDING PASS', 0x0284c7);
+  buildCheckInBank(-40, 6, '2) CHECK-IN • VUELOS NACIONALES', 'DEJAS TU MALETA • RECIBES BOARDING PASS', 0xd97706);
+  buildCheckInBank(16, 6, '2) CHECK-IN • VUELOS INTERNACIONALES', 'DEJAS TU MALETA • RECIBES BOARDING PASS', 0x0284c7);
 
   buildQueueLine([[-36, 86.5], [-18, 86.5]], 0xd97706);
   buildQueueLine([[-36, 83.5], [-22, 83.5]], 0xd97706);
@@ -298,8 +233,11 @@ export function buildTerminal(scene) {
   addSpaceLabel('2) CHECK-IN • FACTURACIÓN', 'DEJAS TU MALETA Y TE DAN BOARDING PASS', 0, FLOOR_Y + 4.4, 83.0, '#10b981', 7.2);
 
   // =========================================================================
-  // PASO 3: MIGRACIONES DE SALIDA (Narrow Glass Spine z = 58..72, x ∈ [-20, +20])
+  // PASO 3: MIGRACIONES DE SALIDA (z = 58..72)
   // =========================================================================
+  addGlassSegment(-54, -18, 72.0, FLOOR_Y, 3.6);
+  addGlassSegment(18, 54, 72.0, FLOOR_Y, 3.6);
+
   const migraBanner = new THREE.Mesh(
     new THREE.BoxGeometry(15.5, 1.65, 0.2),
     new THREE.MeshBasicMaterial({ map: createSignTexture('3) MIGRACIONES DE SALIDA', 'CONTROL DE PASAPORTES Y DOCUMENTOS DE VIAJE', '#0a224a', '#38bdf8') })
@@ -333,11 +271,14 @@ export function buildTerminal(scene) {
   addSpaceLabel('PASO CENTRAL • MIGRACIONES', 'PRESENTA TU PASAPORTE Y BOARDING PASS', 0, FLOOR_Y + 2.8, 62.5, '#38bdf8', 5.2);
 
   // =========================================================================
-  // PASO 4: CONTROL DE SEGURIDAD — EL ARCO Y BANDEJAS (z = 39..56, x ∈ [-20, +20])
+  // PASO 4: CONTROL DE SEGURIDAD — EL ARCO Y BANDEJAS (z = 39..56)
   // =========================================================================
+  addGlassSegment(-54, -17, 56.0, FLOOR_Y, 3.6);
+  addGlassSegment(17, 54, 56.0, FLOOR_Y, 3.6);
+
   const secBanner = new THREE.Mesh(
     new THREE.BoxGeometry(15.5, 1.65, 0.2),
-    new THREE.MeshBasicMaterial({ map: createSignTexture('4) CONTROL DE SEGURIDAD • EL ARCO', 'BANDEJA (MOCHILA, CELULAR, CORREA, CASACA) → RAYOS X → ARCO → RECOGE TUS COSAS', '#1c1917', '#f59e0b') })
+    new THREE.MeshBasicMaterial({ map: createSignTexture('4) CONTROL DE SEGURIDAD • EL ARCO', 'BANDEJA (MOCHILA, CELULAR, CORREA, CASACA) → RAYOS X → ARCO → RECOGE TUS COSAS', '#0b1d38', '#f59e0b') })
   );
   secBanner.position.set(0, FLOOR_Y + 4.6, 56.0);
   group.add(secBanner);
@@ -374,7 +315,6 @@ export function buildTerminal(scene) {
     monScreen.rotation.y = -0.35;
     group.add(xrayBody, xrayBelt, monScreen);
 
-    // Static Grey Tray with 3D Backpack, Phone, Belt & Jacket on the X-Ray Belt!
     const trayGroup = new THREE.Group();
     const tray = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.12, 0.62), trayMat);
     const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.36), bagColors[idx % bagColors.length]);
@@ -451,8 +391,8 @@ export function buildTerminal(scene) {
   gate18Sign.position.set(38, FLOOR_Y + 4.2, 12.6);
   group.add(gate18Sign);
 
-  const seatMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.58 });
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0xa8a29e, metalness: 0.65, roughness: 0.35 });
+  const seatMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.55 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.3 });
   const buildSeatRow = (cx, cz, count = 6) => {
     const row = new THREE.Group();
     const beam = new THREE.Mesh(new THREE.BoxGeometry(count * 0.95, 0.12, 0.25), frameMat);
@@ -476,98 +416,38 @@ export function buildTerminal(scene) {
   });
 
   // =========================================================================
-  // 3. ICONIC SCULPTURAL ROOF: CENTRAL GLASS DOME + BARREL SPINE + GULL-WING PIER
-  //    (All removable cleanly with Corte Techo!)
+  // CLASSIC MAIN RECTANGULAR TERMINAL ROOF (Warm Wood-Slat Curved Shell + Skylights)
   // =========================================================================
   const roofGroup = new THREE.Group();
   roofGroup.name = 'TerminalRoof';
-  const roofShellMat = new THREE.MeshStandardMaterial({ color: 0xf5f0ea, roughness: 0.32, metalness: 0.22 });
-  const domeGlassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xbae6fd,
-    transparent: true,
-    opacity: 0.42,
-    roughness: 0.08,
-    metalness: 0.15,
-  });
+  const roofShellMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.38, metalness: 0.35 });
+  const skylightMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.42, roughness: 0.1 });
 
-  // (A) South Check-in Roof Wing + Dramatic Ribbed Geodesic Glass Dome over Entry Rotunda!
-  const southRoof = new THREE.Mesh(new THREE.BoxGeometry(96, 0.55, 32), roofShellMat);
-  southRoof.position.set(0, FLOOR_Y + WALL_H + 0.3, 87);
-  southRoof.castShadow = true;
-  const southFascia = new THREE.Mesh(new THREE.BoxGeometry(96.6, 0.72, 32.6), copperMat);
-  southFascia.position.set(0, FLOOR_Y + WALL_H + 0.15, 87);
-  roofGroup.add(southRoof, southFascia);
+  // Classic rectangular cantilevered roof with warm timber underside & 3 glazed skylight bays
+  const roofDeck = new THREE.Mesh(new THREE.BoxGeometry(114, 0.55, 96), roofShellMat);
+  roofDeck.position.set(0, FLOOR_Y + WALL_H + 0.5, Z_MID);
+  roofDeck.castShadow = true;
+  const woodCeiling = new THREE.Mesh(new THREE.BoxGeometry(112, 0.24, 94), woodMat);
+  woodCeiling.position.set(0, FLOOR_Y + WALL_H + 0.1, Z_MID);
+  roofGroup.add(roofDeck, woodCeiling);
 
-  // Iconic Central Glass Atrium Dome (radius 18m, height 8.5m above roof!)
-  const domeGeo = new THREE.SphereGeometry(18, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.48);
-  domeGeo.scale(1.15, 0.46, 0.95);
-  const domeGlass = new THREE.Mesh(domeGeo, domeGlassMat);
-  domeGlass.position.set(0, FLOOR_Y + WALL_H + 0.4, 88);
-  roofGroup.add(domeGlass);
-
-  // Copper structural ribs crisscrossing the Dome + crowning oculus ring
-  for (let r = 0; r < 8; r++) {
-    const rib = new THREE.Mesh(new THREE.TorusGeometry(18.1, 0.24, 8, 32, Math.PI), copperMat);
-    rib.scale.set(1.15, 0.46, 0.95);
-    rib.rotation.y = (r / 8) * Math.PI;
-    rib.position.set(0, FLOOR_Y + WALL_H + 0.4, 88);
+  // Subtle curved vaulted crown ribs along the rectangular box (classic main aesthetic!)
+  for (let rz = 20; rz <= 94; rz += 18) {
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(115, 0.85, 1.4), steelMat);
+    rib.position.set(0, FLOOR_Y + WALL_H + 0.95, rz);
     roofGroup.add(rib);
   }
-  const oculus = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.35, 10, 24), copperMat);
-  oculus.rotation.x = Math.PI / 2;
-  oculus.position.set(0, FLOOR_Y + WALL_H + 8.3, 88);
-  roofGroup.add(oculus);
-
-  // (B) Arched Translucent Glass Barrel-Vault Roof over Narrow Central Spine (z = 38..72, x ∈ [-20, +20])
-  const spineVaultGeo = new THREE.CylinderGeometry(20.8, 20.8, 36, 20, 1, true, -Math.PI * 0.38, Math.PI * 0.76);
-  spineVaultGeo.rotateX(Math.PI / 2);
-  spineVaultGeo.scale(1, 0.22, 1);
-  const spineVault = new THREE.Mesh(spineVaultGeo, domeGlassMat);
-  spineVault.position.set(0, FLOOR_Y + WALL_H - 1.2, 55);
-  roofGroup.add(spineVault);
-
-  for (let rz = 40; rz <= 70; rz += 6) {
-    const archRib = new THREE.Mesh(new THREE.TorusGeometry(20.9, 0.24, 8, 24, Math.PI * 0.76), copperMat);
-    archRib.rotation.z = Math.PI * 0.12;
-    archRib.scale.set(1, 0.22, 1);
-    archRib.position.set(0, FLOOR_Y + WALL_H - 1.2, rz);
-    roofGroup.add(archRib);
-  }
-
-  // (C) Sculpted Sweeping Butterfly / Gull-Wing Roof Shells over Airside Concourse (z = 10..40, x ∈ [-68, +68])
-  [-1, 1].forEach((side) => {
-    const wingRoof = new THREE.Mesh(new THREE.BoxGeometry(64, 0.55, 31), roofShellMat);
-    wingRoof.position.set(side * 33, FLOOR_Y + WALL_H + 2.2, 25);
-    wingRoof.rotation.z = side * 0.085; // Swoops upward dramatically toward both wingtips!
-    wingRoof.castShadow = true;
-
-    const wingEdge = new THREE.Mesh(new THREE.BoxGeometry(64.6, 0.65, 0.55), copperMat);
-    wingEdge.position.set(side * 33, FLOOR_Y + WALL_H + 2.2, 9.6);
-    wingEdge.rotation.z = side * 0.085;
-
-    const wingEdgeS = wingEdge.clone();
-    wingEdgeS.position.z = 40.4;
-
-    // Rounded wingtip roof disc
-    const tipCap = new THREE.Mesh(new THREE.CylinderGeometry(14.6, 14.6, 0.55, 24), roofShellMat);
-    tipCap.position.set(side * 56, FLOOR_Y + WALL_H + 4.1, 25);
-    tipCap.rotation.z = side * 0.085;
-
-    roofGroup.add(wingRoof, wingEdge, wingEdgeS, tipCap);
+  [-26, 0, 26].forEach((sx) => {
+    const sky = new THREE.Mesh(new THREE.BoxGeometry(12, 0.45, 76), skylightMat);
+    sky.position.set(sx, FLOOR_Y + WALL_H + 0.9, Z_MID);
+    roofGroup.add(sky);
   });
-
-  // Dramatic Central Copper Sky-Arch crowning Puerta 16
-  const centerArch = new THREE.Mesh(new THREE.TorusGeometry(18, 0.45, 10, 32, Math.PI), copperMat);
-  centerArch.scale.set(1, 0.42, 1);
-  centerArch.position.set(0, FLOOR_Y + WALL_H + 0.5, 12.2);
-  roofGroup.add(centerArch);
 
   group.add(roofGroup);
 
-  // Interior Lighting
   const interiorLights = [];
   [[-26, 86], [26, 86], [0, 64], [0, 47], [-32, 24], [18, 24]].forEach(([lx, lz]) => {
-    const pt = new THREE.PointLight(0xfff7ed, 18, 52, 1.45);
+    const pt = new THREE.PointLight(0xf0f9ff, 18, 52, 1.45);
     pt.position.set(lx, FLOOR_Y + 5.8, lz);
     group.add(pt);
     interiorLights.push(pt);
@@ -591,7 +471,7 @@ export function buildTerminal(scene) {
     },
     update(dt) {
       cutawayCurrent += (cutawayTarget - cutawayCurrent) * Math.min(1, dt * 6);
-      roofGroup.position.y = cutawayCurrent * 24;
+      roofGroup.position.y = cutawayCurrent * 22;
       roofGroup.visible = cutawayCurrent < 0.96;
     },
   };
