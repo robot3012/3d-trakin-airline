@@ -7,6 +7,10 @@ import {
   createZoneBannerTexture,
   createLicensePlateTexture,
   createSpaceTagTexture,
+  createStopwayChevronTexture,
+  createHoldShortMarkingTexture,
+  createRunwayHoldSignTexture,
+  createTaxiwaySignTexture,
 } from '../utils/textures.js';
 
 export function buildRunwaysAndGround(scene) {
@@ -141,27 +145,99 @@ export function buildRunwaysAndGround(scene) {
     group.add(safetyLeft, safetyRight);
   });
 
-  // 5. Main Runway 16L/34R (z = -92)
+  // 5. Main Runway 16L/34R (z = -92) + Zonas de Parada (Stopways) + Puntos de Espera
   const runwayTex = createRunwayTexture();
   const runwayMat = new THREE.MeshStandardMaterial({
     map: runwayTex,
     roughness: 0.85,
     metalness: 0.06,
   });
-  const runway = new THREE.Mesh(new THREE.PlaneGeometry(320, 32), runwayMat);
+  const runway = new THREE.Mesh(new THREE.PlaneGeometry(316, 32), runwayMat);
   runway.rotation.x = -Math.PI / 2;
   runway.position.set(0, 0.05, -92);
   runway.receiveShadow = true;
   group.add(runway);
 
-  // Runway shoulders
+  // ZONA DE PARADA (Stopway / Blast Pad with ICAO Yellow Chevrons >>>) at BOTH runway ends!
+  const stopwayW = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 32),
+    new THREE.MeshStandardMaterial({ map: createStopwayChevronTexture(true), roughness: 0.9 })
+  );
+  stopwayW.rotation.x = -Math.PI / 2;
+  stopwayW.position.set(-168, 0.048, -92);
+  stopwayW.receiveShadow = true;
+
+  const stopwayE = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 32),
+    new THREE.MeshStandardMaterial({ map: createStopwayChevronTexture(false), roughness: 0.9 })
+  );
+  stopwayE.rotation.x = -Math.PI / 2;
+  stopwayE.position.set(168, 0.048, -92);
+  stopwayE.receiveShadow = true;
+  group.add(stopwayW, stopwayE);
+
+  // Franja lateral — Runway paved shoulders (North & South along runway + stopways)
   const shoulderMat = new THREE.MeshStandardMaterial({ color: 0x333c48, roughness: 0.92 });
-  const shoulderN = new THREE.Mesh(new THREE.PlaneGeometry(324, 3.5), shoulderMat);
+  const shoulderN = new THREE.Mesh(new THREE.PlaneGeometry(358, 3.8), shoulderMat);
   shoulderN.rotation.x = -Math.PI / 2;
-  shoulderN.position.set(0, 0.042, -109.75);
+  shoulderN.position.set(0, 0.042, -109.9);
   const shoulderS = shoulderN.clone();
-  shoulderS.position.z = -74.25;
+  shoulderS.position.z = -74.1;
   group.add(shoulderN, shoulderS);
+
+  // PUNTOS DE ESPERA (ICAO Pattern A Holding Position Markings + Red "16L - 34R" Signs + Wig-Wag Lights!)
+  const holdMarkingMat = new THREE.MeshStandardMaterial({ map: createHoldShortMarkingTexture(), roughness: 0.88 });
+  const holdSignMat = new THREE.MeshBasicMaterial({ map: createRunwayHoldSignTexture('16L - 34R') });
+  const wigWagLights = [];
+  const taxiCodes = ['A1', 'A2', 'A3', 'A4'];
+
+  connectorXs.forEach((cx, idx) => {
+    // 4-stripe Pattern A holding position painted across connector right before Runway 16L/34R
+    const holdStrip = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.8), holdMarkingMat);
+    holdStrip.rotation.x = -Math.PI / 2;
+    holdStrip.position.set(cx, 0.058, -70.6);
+    group.add(holdStrip);
+
+    // Mandatory Red/White Hold-Short Sign "16L - 34R" + Taxiway Location Sign "A1..A4"
+    const signBox = new THREE.Group();
+    const redBox = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.15, 0.25), holdSignMat);
+    redBox.position.set(0, 0.85, 0);
+    const twyBox = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 1.15, 0.25),
+      new THREE.MeshBasicMaterial({ map: createTaxiwaySignTexture(taxiCodes[idx], true) })
+    );
+    twyBox.position.set(-2.55, 0.85, 0);
+    signBox.add(redBox, twyBox);
+    signBox.position.set(cx - 10.2, 0, -70.6);
+    group.add(signBox);
+
+    // Dual Flashing Amber Wig-Wag Runway Guard Lights on both sides of holding position
+    [-8.0, 8.0].forEach((ox) => {
+      const wgPole = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 0.55, 0.4),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
+      );
+      wgPole.position.set(cx + ox, 0.45, -70.6);
+      const l1Mat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+      const l2Mat = new THREE.MeshBasicMaterial({ color: 0x451a03 });
+      const l1 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), l1Mat);
+      l1.position.set(cx + ox - 0.22, 0.5, -70.38);
+      const l2 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), l2Mat);
+      l2.position.set(cx + ox + 0.22, 0.5, -70.38);
+      group.add(wgPole, l1, l2);
+      wigWagLights.push({ l1Mat, l2Mat });
+    });
+  });
+
+  // Taxiway Alpha Location Signs ("A") along main Taxiway Alpha
+  [-88, 0, 88].forEach((tx) => {
+    const tSign = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 1.15, 0.25),
+      new THREE.MeshBasicMaterial({ map: createTaxiwaySignTexture('A', false) })
+    );
+    tSign.position.set(tx, 0.8, -46.8);
+    group.add(tSign);
+  });
 
   // 6. Runway & Taxiway Lighting (Instanced)
   const bulbGeo = new THREE.SphereGeometry(0.28, 8, 8);
@@ -183,11 +259,12 @@ export function buildRunwaysAndGround(scene) {
   });
   group.add(edgeInst);
 
+  // Green threshold lights at displaced 16L threshold (x = -126) & Red end lights at 34R (x = +157.5)
   const threshPositions = [];
   const endPositions = [];
   for (let z = -105; z <= -79; z += 3.25) {
-    threshPositions.push([-159.5, 0.35, z]);
-    endPositions.push([159.5, 0.35, z]);
+    threshPositions.push([-127.5, 0.35, z]);
+    endPositions.push([157.5, 0.35, z]);
   }
   const threshInst = new THREE.InstancedMesh(bulbGeo, thresholdGreenMat, threshPositions.length);
   threshPositions.forEach((p, i) => {
@@ -218,29 +295,41 @@ export function buildRunwaysAndGround(scene) {
   });
   group.add(taxiInst);
 
-  // PAPI 4-Light Indicator
+  // LUCES PAPI (Precision Approach Path Indicator — 2 BLANCAS y 2 ROJAS, 4 unidades en total!)
+  // Positioned right beside Runway 16L Aiming Point (x = -76, z = -70.5..-64.5)
   const papiGroup = new THREE.Group();
+  papiGroup.name = 'LucesPAPI';
+  const papiBaseMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 });
+  const papiHousingMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
   for (let i = 0; i < 4; i++) {
-    const housing = new THREE.Mesh(
-      new THREE.BoxGeometry(0.9, 0.45, 0.7),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b })
-    );
-    housing.position.set(-116, 0.3, -71.5 + i * 1.4);
+    const pz = -70.6 + i * 1.9;
+    const isWhite = i < 2; // 2 blancas (más cercanas a pista) + 2 rojas (exteriores) = ¡en senda ideal 3°!
+    const padP = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 1.3), papiBaseMat);
+    padP.position.set(-76, 0.08, pz);
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.68, 1.05), papiHousingMat);
+    housing.position.set(-76, 0.5, pz);
+    const lensColor = isWhite ? 0xffffff : 0xff2222;
     const lens = new THREE.Mesh(
-      new THREE.SphereGeometry(0.24, 8, 8),
-      new THREE.MeshBasicMaterial({ color: i < 2 ? 0xffffff : 0xef4444 })
+      new THREE.SphereGeometry(0.36, 12, 12),
+      new THREE.MeshBasicMaterial({ color: lensColor })
     );
-    lens.position.set(-116.4, 0.32, -71.5 + i * 1.4);
-    papiGroup.add(housing, lens);
+    lens.position.set(-76.62, 0.55, pz);
+    // Top-visible colored dome indicator so 2 white + 2 red are unmistakable from aerial/orbit view too!
+    const topGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 10, 10),
+      new THREE.MeshBasicMaterial({ color: lensColor })
+    );
+    topGlow.position.set(-76, 0.96, pz);
+    papiGroup.add(padP, housing, lens, topGlow);
   }
   group.add(papiGroup);
 
-  // Animated Approach Rabbit Strobes
+  // Animated Approach Rabbit Strobes (West of Stopway)
   const approachStrobes = [];
   for (let i = 0; i < 6; i++) {
     const mat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
     const strobe = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), mat);
-    strobe.position.set(-182 + i * 4.2, 0.7, -92);
+    strobe.position.set(-188 + i * 2.2, 0.7, -92);
     group.add(strobe);
     approachStrobes.push({ mesh: strobe, mat, index: i });
   }
@@ -583,9 +672,13 @@ export function buildRunwaysAndGround(scene) {
 
   addOutdoorSign('ACCESO VIAL • AV. MORALES DUÁREZ', 'INGRESO DESDE LA CIUDAD DE LIMA', 34, 4.4, 155.5, '#10b981', 0, 12.0);
   addOutdoorSign('ZONA DE DESCENSO • TAXIS Y AUTOS', 'VIADUCTO SALIDAS • NIVEL 2', 26, 6.4, 132.5, '#10b981', 0, 10.5);
-  addOutdoorSign('PLATAFORMA / APRON', 'ESTACIONAMIENTO DE AERONAVES Y HANDLING', 56, 4.6, -24, '#38bdf8', 0, 12.0);
-  addOutdoorSign('CALLE DE RODAJE • TAXIWAY ALPHA', 'CONEXIÓN PLATAFORMA ↔ PISTA 16L/34R', -72, 4.4, -46.5, '#facc15', 0, 12.5);
-  addOutdoorSign('PISTA 16L / 34R', '3 RAYAS → GRANDE → 2 RAYAS → 1 RAYA', -88, 5.2, -73.0, '#38bdf8', 0, 14.0);
+  addOutdoorSign('PLATAFORMA / APRON', 'ESTACIONAMIENTO DE AERONAVES Y HANDLING', 52, 4.6, -24, '#38bdf8', 0, 12.0);
+  addOutdoorSign('CALLE DE RODAJE • TAXIWAY ALPHA', 'CONEXIÓN PLATAFORMA ↔ PISTA 16L/34R', -20, 4.4, -46.5, '#facc15', 0, 12.5);
+  addOutdoorSign('ZONA DE PARADA (STOPWAY)', 'CHEVRONES AMARILLOS DE EMERGENCIA', -168, 4.6, -73.0, '#facc15', 0, 12.0);
+  addOutdoorSign('SEÑAL ANTERIOR + UMBRAL DESPLAZADO', 'FLECHAS BLANCAS + BARRA TRANSVERSAL + UMBRAL 16L', -142, 5.2, -112.5, '#38bdf8', 0, 15.0);
+  addOutdoorSign('PUNTO DE VISADA • 3 → GRANDE → 2 → 1', 'DESIGNADOR 16L • EJE Y FRANJA LATERAL', -72, 5.2, -112.5, '#38bdf8', 0, 14.5);
+  addOutdoorSign('LUCES PAPI (2 BLANCAS • 2 ROJAS)', 'INDICADOR DE SENDA DE APROXIMACIÓN (4 LUCES)', -76, 4.2, -62.2, '#ef4444', 0, 13.0);
+  addOutdoorSign('PUNTO DE ESPERA • 16L-34R', '2 LÍNEAS CONTINUAS + 2 DISCONTINUAS + WIG-WAG', -50, 4.2, -67.2, '#ef4444', 0, 13.5);
 
   // Estacionamiento de Larga Estancia (Gatehouse, Barrier & Illuminated Sign)
   const parkingBooth = new THREE.Group();
@@ -815,6 +908,13 @@ export function buildRunwaysAndGround(scene) {
       // Gentle Pacific coastal breeze on Peruvian flags
       flagMeshes.forEach((f, idx) => {
         f.rotation.y = Math.sin(elapsed * 2.4 + idx) * 0.16;
+      });
+
+      // Alternating amber Wig-Wag Runway Guard Lights at all 4 Holding Positions
+      const wgToggle = Math.sin(elapsed * 7.5) > 0;
+      wigWagLights.forEach((w) => {
+        w.l1Mat.color.setHex(wgToggle ? 0xfacc15 : 0x451a03);
+        w.l2Mat.color.setHex(wgToggle ? 0x451a03 : 0xfacc15);
       });
     },
     setNightIntensity(nightFactor) {
