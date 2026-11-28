@@ -49,7 +49,7 @@ export const JOURNEY_STEPS = [
   {
     index: 5,
     name: '5) Sala de Embarque Nacional (Puerta 22)',
-    desc: 'Caminas al Ala Nacional hacia la Puerta 22 y su pasarela telescópica de abordaje.',
+    desc: 'Caminas al Ala Nacional hacia la Puerta 22 y abordas el avión estático OB-220-NAC por la manga.',
     mode: 'walk',
     camPos: new THREE.Vector3(-34, 4.95, 29.0),
     target: new THREE.Vector3(-38, 4.85, 10.0),
@@ -58,11 +58,11 @@ export const JOURNEY_STEPS = [
   {
     index: 6,
     name: '6) Sala Internacional (Puerta 16) & Abordaje',
-    desc: 'Caminas al Ala Internacional hacia la Puerta 16 y cruzas la manga telescópica de abordaje.',
+    desc: 'Caminas al Ala Internacional hacia la Puerta 16, cruzas la manga telescópica y subes al avión estático OB-160-INT.',
     mode: 'walk',
     camPos: new THREE.Vector3(0, 4.98, 22.0),
     target: new THREE.Vector3(0, 4.9, -2.0),
-    passengerStatus: 'Paso 6: Sala Internacional • Puerta 16 • Abordaje',
+    passengerStatus: 'Paso 6: Sala Internacional • Puerta 16 → Subir al avión',
   },
   {
     index: 7,
@@ -105,14 +105,14 @@ export const QUICK_VIEWS = {
     target: new THREE.Vector3(-10, 3.6, -13),
     mode: 'orbit',
     step: 7,
-    desc: 'Rampa / Plataforma de estacionamiento con líneas guía amarillas, barras de parada y mangas telescópicas.',
+    desc: 'Rampa / Plataforma con aeronaves estacionadas en Puerta 22 y Puerta 16 junto a las mangas.',
   },
   hangars: {
     camPos: new THREE.Vector3(-64, 20, 14),
     target: new THREE.Vector3(-112, 6, -14),
     mode: 'orbit',
     step: 7,
-    desc: 'Infraestructura de Mantenimiento y Hangares MRO con bahía técnica, puertas corredizas y andamios.',
+    desc: 'Mantenimiento y Hangares MRO con aeronave estática OB-194-MRO en taller.',
   },
   seat4A: {
     camPos: SEAT_4A_VIEW.camPos,
@@ -182,7 +182,7 @@ export const EXPOSITION_ITEMS = [
     zone: 'landside',
     zoneLabel: 'LANDSIDE • Paso 5 de 6',
     title: '5) Sala de embarque Nacional (Puerta 22)',
-    summary: 'Caminas hacia el Ala Nacional hasta la Puerta 22 y su pasarela telescópica de abordaje.',
+    summary: 'Caminas hacia el Ala Nacional hasta la Puerta 22 y subes por la manga al avión estático OB-220-NAC.',
     camPos: new THREE.Vector3(-32, 5.0, 31.0),
     target: new THREE.Vector3(-38, 4.8, 12.0),
     mode: 'walk',
@@ -193,7 +193,7 @@ export const EXPOSITION_ITEMS = [
     zone: 'landside',
     zoneLabel: 'LANDSIDE • Paso 6 de 6',
     title: '6) Sala de embarque Internacional (Puerta 16)',
-    summary: 'Caminas hacia el Ala Internacional hasta la Puerta 16 y cruzas la manga telescópica de abordaje.',
+    summary: 'Caminas hacia el Ala Internacional hasta la Puerta 16, cruzas la manga telescópica y subes al avión estático OB-160-INT.',
     camPos: new THREE.Vector3(0, 5.0, 23.0),
     target: new THREE.Vector3(0, 4.9, 2.0),
     mode: 'walk',
@@ -373,7 +373,9 @@ export function createTrackingSystem(scene) {
     new THREE.Vector3(0, 3.36, 40.5),    // Recoge tus cosas
     new THREE.Vector3(0, 3.36, 26.0),    // 6) Sala Internacional Puerta 16
     new THREE.Vector3(0, 3.38, 12.0),    // Manga Puerta 16
-    new THREE.Vector3(0, 3.56, -3.5),    // Extremo de Manga (Abordaje)
+    new THREE.Vector3(0, 3.56, -3.5),    // Cabina Manga
+    new THREE.Vector3(-4.2, 3.56, -3.5), // Puerta L1 del avión estático
+    new THREE.Vector3(-4.2, 3.56, -11.0),// Interior del avión (Asiento 4A)
   ];
 
   const mainCurve = new THREE.CatmullRomCurve3(mainPoints, false, 'catmullrom', 0.12);
@@ -432,7 +434,8 @@ export function createTrackingSystem(scene) {
     { t: 0.68, pos: new THREE.Vector3(0, 4.95, 45.0), look: new THREE.Vector3(0, 4.8, 38), narration: '4) Pasas por El Arco detector de metales y recoges tus cosas al salir.' },
     { t: 0.78, pos: new THREE.Vector3(-14, 4.98, 31.0), look: new THREE.Vector3(-36, 4.85, 14), narration: '5) Sala de embarque Nacional — Puerta 22 y pasarela de abordaje.' },
     { t: 0.90, pos: new THREE.Vector3(0, 4.98, 19.0), look: new THREE.Vector3(0, 4.9, -2), narration: '6) Sala de embarque Internacional — Puerta 16 hacia la manga de abordaje.' },
-    { t: 1.00, pos: new THREE.Vector3(0, 5.04, -2.0), look: new THREE.Vector3(-3.0, 4.95, -5.0), narration: '¡Fin del recorrido Landside → Abordaje! Explora ahora la infraestructura Airside.' },
+    { t: 0.95, pos: new THREE.Vector3(0, 5.04, -3.2), look: new THREE.Vector3(-4.2, 4.95, -3.5), narration: '6) Abordaje: cruzando la manga hacia la puerta del avión estático OB-160-INT.' },
+    { t: 1.00, pos: new THREE.Vector3(-4.2, 4.95, -8.5), look: new THREE.Vector3(-4.2, 4.6, -16.0), narration: '¡Abordaje completado en el avión de Puerta 16! Todo estático y listo para explorar.' },
   ];
 
   function sampleTour(progress) {
@@ -461,8 +464,11 @@ export function createTrackingSystem(scene) {
       if (z < -35) return { name: 'AIRSIDE • Pista 09/27 y Radioayudas', status: 'AIRSIDE: Pista 09/27, PAPI, ILS, VOR', step: 7 };
       return { name: 'Maqueta Aeropuerto 09/27', status: 'Vista general Landside & Airside', step: 0 };
     }
+    if (x >= -6.4 && x <= -2.1 && z <= 2.5 && z >= -25.5 && y >= 3.2 && y <= 6.8) {
+      return { name: 'Abordaje • Interior del Avión (Puerta 16)', status: 'Paso 6: A bordo del avión OB-160-INT', step: 6 };
+    }
     if (x >= -2.2 && x <= 1.8 && z >= -5.2 && z <= 12.2 && y >= 3.0 && y <= 6.8) {
-      return { name: 'Abordaje • Manga Puerta 16', status: 'Paso 6: Pasarela telescópica Puerta 16', step: 6 };
+      return { name: 'Abordaje • Manga Puerta 16', status: 'Paso 6: Pasarela telescópica hacia el avión', step: 6 };
     }
     if (x >= -54 && x <= 54 && z >= 12 && z <= 102.5 && y >= 3.0 && y <= 12.0) {
       if (z >= 90) return { name: '1) Entra al Aeropuerto — Hall', status: 'Paso 1: Lado Tierra — Entrada', step: 1 };

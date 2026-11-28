@@ -123,9 +123,9 @@ export function buildHeroAircraft(scene) {
   stripeMesh.position.set(0, AXIS_Y, cabinMidZ);
   root.add(stripeMesh);
 
-  // Aircraft Civil Registration Plates (Matrícula aeronáutica OB-2462-P on fuselage sides, tail & wing!)
+  // Aircraft Civil Registration Plates (Matrícula aeronáutica OB-160-INT on fuselage sides, tail & wing!)
   const regMat = new THREE.MeshBasicMaterial({
-    map: createAircraftRegTexture('OB-2462-P', 'LATAM PERÚ • VUELO LA-2462', '#dc2626'),
+    map: createAircraftRegTexture('OB-160-INT', 'PUERTA 16 • INTERNACIONAL', '#0d9488'),
   });
   [-1, 1].forEach((side) => {
     // Rear fuselage registration
@@ -307,10 +307,8 @@ export function buildHeroAircraft(scene) {
     root.add(lever, knob);
   });
 
-  // Dual Pilot Seats + Captain & First Officer figures + Control Yokes
+  // Dual Pilot Seats + Control Yokes (static empty cockpit — zero people figures!)
   const pilotSeatMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72 });
-  const pilotShirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xe8be98, roughness: 0.7 });
 
   [-0.68, 0.68].forEach((px) => {
     const seat = new THREE.Group();
@@ -321,13 +319,7 @@ export function buildHeroAircraft(scene) {
     const headrest = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.14), pilotSeatMat);
     headrest.position.set(0, 1.24, -0.22);
 
-    // Seated Pilot figure (white uniform shirt + dark shoulders)
-    const pTorso = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.34, 6, 8), pilotShirtMat);
-    pTorso.position.set(0, 0.78, -0.02);
-    const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.145, 10, 10), skinMat);
-    pHead.position.set(0, 1.18, 0.02);
-
-    seat.add(base, back, headrest, pTorso, pHead);
+    seat.add(base, back, headrest);
     seat.position.set(px, FLOOR_Y, 0.28);
     root.add(seat);
 
@@ -378,7 +370,7 @@ export function buildHeroAircraft(scene) {
     t.rotation.y = rotY;
     root.add(t);
   };
-  addCabinTag('CABINA DE PILOTOS', 'COCKPIT LA-2462', 0, FLOOR_Y + 2.15, -1.72, '#10b981', 1.45, Math.PI);
+  addCabinTag('CABINA DE PILOTOS', 'COCKPIT PUERTA 16', 0, FLOOR_Y + 2.15, -1.72, '#10b981', 1.45, Math.PI);
   addCabinTag('CLASE BUSINESS', 'FILAS 1 - 3', 0, FLOOR_Y + 2.25, -5.6, '#38bdf8', 1.4, 0);
   addCabinTag('CLASE ECONOMY • ASIENTO 4A', 'VENTANILLA SOBRE EL ALA', 0, FLOOR_Y + 2.25, -10.8, '#facc15', 1.7, 0);
 
@@ -615,12 +607,7 @@ export function buildHeroAircraft(scene) {
       });
     },
     update(elapsed, dt) {
-      fanRotors.forEach((r) => {
-        r.rotation.z += dt * 4.8;
-      });
-      const blink = Math.sin(elapsed * 5.2) > 0.4;
-      beaconMat.color.setHex(blink ? 0xff2222 : 0x450a0a);
-
+      // Static parked aircraft: zero engine rotation / zero movement; only roof cutaway transition
       cutawayCurrent += (cutawayTarget - cutawayCurrent) * Math.min(1, dt * 6);
       cutawayRoofGroup.position.y = cutawayCurrent * 10;
       cutawayRoofGroup.visible = cutawayCurrent < 0.96;

@@ -4,6 +4,7 @@ import { buildRunwaysAndGround } from './scene/runways.js';
 import { buildAirportStructures } from './scene/airportStructures.js';
 import { buildTerminal } from './scene/terminal.js';
 import { buildJetBridges } from './scene/jetbridges.js';
+import { buildHeroAircraft } from './scene/heroAircraft.js';
 import { createTrackingSystem, JOURNEY_STEPS, QUICK_VIEWS, EXPOSITION_ITEMS } from './tracking/trackingSystem.js';
 import { createCameraController } from './controls/cameraController.js';
 
@@ -199,11 +200,11 @@ async function initApp() {
     await nextFrame();
 
     const jetBridges = buildJetBridges(scene);
+    const heroAircraft = buildHeroAircraft(scene);
     setLoadProgress(88, 'Activando mapa 2D, recorrido y controles...');
     await nextFrame();
 
     const airTraffic = { flights: [], update() {} };
-    const heroAircraft = { setCutaway() {}, setNightIntensity() {}, update() {} };
     const tracking = createTrackingSystem(scene);
     const camCtrl = createCameraController(camera, renderer.domElement);
 
@@ -663,6 +664,7 @@ function getRaycastTargets() {
     structures.group,
     terminal.group,
     jetBridges.group,
+    heroAircraft.group,
   ];
 }
 
@@ -687,8 +689,22 @@ function hasClearLineOfSight(targetPt, camPt) {
 
 function computeSafeFocusView(hitPt) {
   const inTerminalFootprint = hitPt.x >= -54 && hitPt.x <= 54 && hitPt.z >= 11.5 && hitPt.z <= 102.5;
+  const inHeroCabin =
+    hitPt.x >= -6.6 && hitPt.x <= -1.8 && hitPt.z >= -25.0 && hitPt.z <= 2.5 && hitPt.y >= 3.2 && hitPt.y <= 6.8;
 
-  // 1. Clicking on or inside the 90m Basic 09/27 Terminal
+  // 1. Inside Static Hero Aircraft Cabin at Puerta 16
+  if (inHeroCabin && camera.position.y < 8.5 && camera.position.x >= -7 && camera.position.x <= 1) {
+    const target = new THREE.Vector3(-4.2, Math.max(4.5, hitPt.y), THREE.MathUtils.clamp(hitPt.z, -22, 1.5));
+    const camZ = hitPt.z < -2 ? Math.min(-2.5, hitPt.z + 3.2) : Math.max(-2.5, hitPt.z - 2.4);
+    return {
+      camPos: new THREE.Vector3(-4.2, 5.02, camZ),
+      target,
+      mode: 'walk',
+      autoCutaway: false,
+    };
+  }
+
+  // 2. Clicking on or inside the 90m Basic 09/27 Terminal
   if (inTerminalFootprint) {
     const clickedRoofOrFromHigh = hitPt.y > 9.0 || camera.position.y > 14.5;
     if (clickedRoofOrFromHigh || isCutaway) {

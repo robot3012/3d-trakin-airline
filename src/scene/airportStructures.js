@@ -3,13 +3,14 @@ import {
   createSignTexture,
   createFuelTankLabelTexture,
   createSpaceTagTexture,
+  createAircraftRegTexture,
   createCheckeredShelterTexture,
 } from '../utils/textures.js';
 
-// PURE ARCHITECTURAL INFRASTRUCTURE (ZERO aircraft, ZERO vehicles!)
+// STATIC AIRPORT INFRASTRUCTURE + STATIC PARKED AIRCRAFT (ZERO moving planes, ZERO vehicles, ZERO people!)
 export function buildAirportStructures(scene) {
   const group = new THREE.Group();
-  group.name = 'AirportStructures_PureInfra';
+  group.name = 'AirportStructures_Static';
 
   const whiteConcreteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.62, metalness: 0.12 });
   const slateDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.55 });
@@ -24,6 +25,99 @@ export function buildAirportStructures(scene) {
     transparent: true,
     opacity: 0.7,
   });
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.92 });
+
+  // Clean reusable STATIC parked commercial jet (zero animation, zero movement, zero people!)
+  const buildStaticParkedJet = ({ reg, subtitle, tailColor = 0x0d9488, accentHex = '#0d9488', scale = 1.0 }) => {
+    const jet = new THREE.Group();
+    jet.name = `StaticAircraft_${reg}`;
+    const tailMat = new THREE.MeshStandardMaterial({ color: tailColor, roughness: 0.34, metalness: 0.3 });
+
+    // Fuselage (+z = nose, -z = tail)
+    const fuse = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.65, 21.5, 22), whiteConcreteMat);
+    fuse.rotation.x = Math.PI / 2;
+    fuse.position.set(0, 3.65, -2.0);
+    fuse.castShadow = true;
+
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(1.65, 4.6, 20), whiteConcreteMat);
+    nose.rotation.x = Math.PI / 2;
+    nose.position.set(0, 3.55, 11.05);
+    nose.castShadow = true;
+
+    const windshield = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.55, 1.2), slateDarkMat);
+    windshield.position.set(0, 4.35, 9.6);
+
+    const tailCone = new THREE.Mesh(new THREE.ConeGeometry(1.65, 6.8, 20), whiteConcreteMat);
+    tailCone.rotation.x = -Math.PI / 2;
+    tailCone.position.set(0, 3.78, -16.15);
+
+    // Swept vertical tail fin & horizontal stabilizers
+    const finShape = new THREE.Shape();
+    finShape.moveTo(0, 0);
+    finShape.lineTo(4.6, 0);
+    finShape.lineTo(2.1, 5.4);
+    finShape.lineTo(0.2, 5.4);
+    finShape.closePath();
+    const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.28, bevelEnabled: false });
+    finGeo.rotateY(-Math.PI / 2);
+    const fin = new THREE.Mesh(finGeo, tailMat);
+    fin.position.set(0.14, 4.7, -14.2);
+    fin.castShadow = true;
+
+    const hStab = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.22, 2.2), whiteConcreteMat);
+    hStab.position.set(0, 4.15, -16.8);
+
+    // Swept wings + winglets + 2 turbofan engines
+    const wingShape = new THREE.Shape();
+    wingShape.moveTo(0, 0);
+    wingShape.lineTo(12.2, -4.8);
+    wingShape.lineTo(12.2, -6.1);
+    wingShape.lineTo(0, -4.0);
+    wingShape.closePath();
+    const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.32, bevelEnabled: false });
+    wingGeo.rotateX(Math.PI / 2);
+    const wingL = new THREE.Mesh(wingGeo, whiteConcreteMat);
+    wingL.position.set(1.4, 3.1, 0.4);
+    wingL.castShadow = true;
+    const wingR = wingL.clone();
+    wingR.scale.x = -1;
+    wingR.position.x = -1.4;
+
+    [-1, 1].forEach((side) => {
+      const wlet = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.5, 1.15), tailMat);
+      wlet.position.set(side * 13.6, 3.7, -5.2);
+      wlet.rotation.z = -side * 0.22;
+      const eng = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.78, 3.1, 18), tailMat);
+      eng.rotation.x = Math.PI / 2;
+      eng.position.set(side * 4.8, 2.25, -0.4);
+      const intake = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.22, 18), slateDarkMat);
+      intake.rotation.x = Math.PI / 2;
+      intake.position.set(side * 4.8, 2.25, 1.12);
+      jet.add(wlet, eng, intake);
+    });
+
+    // Landing gear struts & tires
+    [[0, 9.2], [-3.1, -3.4], [3.1, -3.4]].forEach(([gx, gz]) => {
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.2, 8), metalSilverMat);
+      strut.position.set(gx, 1.35, gz);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.55, 12), tireMat);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(gx, 0.42, gz);
+      jet.add(strut, wheel);
+    });
+
+    // Registration plate on both sides of fuselage
+    const regMat = new THREE.MeshBasicMaterial({ map: createAircraftRegTexture(reg, subtitle, accentHex) });
+    [-1, 1].forEach((side) => {
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.82, 3.6), regMat);
+      plate.position.set(side * 1.68, 3.85, -8.5);
+      jet.add(plate);
+    });
+
+    jet.add(fuse, nose, windshield, tailCone, fin, hStab, wingL, wingR);
+    jet.scale.setScalar(scale);
+    return jet;
+  };
 
   // =========================================================================
   // 1. TORRE DE CONTROL (ATC — West Hexagonal Architectural Tower at x = -80, z = 24)
@@ -111,7 +205,7 @@ export function buildAirportStructures(scene) {
   );
   hangarSign.position.set(18.2, 14.8, 0);
 
-  // Clean yellow interior workstands & yellow center floor guideline
+  // Static aircraft parked inside MRO Hangar + yellow workstands
   const hLine = new THREE.Mesh(new THREE.PlaneGeometry(42, 0.45), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
   hLine.rotation.x = -Math.PI / 2;
   hLine.position.set(2, 0.06, 0);
@@ -120,8 +214,17 @@ export function buildAirportStructures(scene) {
     scaff.position.set(-2, 1.6, sz);
     hangar.add(scaff);
   });
+  const hangarJet = buildStaticParkedJet({
+    reg: 'OB-194-MRO',
+    subtitle: 'MANTENIMIENTO MRO',
+    tailColor: 0x0d9488,
+    accentHex: '#0d9488',
+    scale: 0.84,
+  });
+  hangarJet.rotation.y = Math.PI / 2; // Nose facing East out of open hangar doors
+  hangarJet.position.set(0, 0, 0);
 
-  hangar.add(pad, backWall, sideN, sideS, hangarRoof, doorL, doorR, hangarSign, hLine);
+  hangar.add(pad, backWall, sideN, sideS, hangarRoof, doorL, doorR, hangarSign, hLine, hangarJet);
   group.add(hangar);
 
   // =========================================================================
@@ -409,13 +512,37 @@ export function buildAirportStructures(scene) {
     remoteGroup.add(lead, stopB, boxL, boxR, standId);
   });
 
+  // Static aircraft parked at Parqueo Remoto R-01 (no vehicles!)
+  const remoteJet = buildStaticParkedJet({
+    reg: 'OB-304-REM',
+    subtitle: 'PARQUEO REMOTO R-01',
+    tailColor: 0x0284c7,
+    accentHex: '#0284c7',
+    scale: 0.92,
+  });
+  remoteJet.position.set(-10, 0, -2.5);
+  remoteGroup.add(remoteJet);
+
   const remSign = new THREE.Mesh(
     new THREE.PlaneGeometry(14.5, 2.8),
     new THREE.MeshBasicMaterial({ map: createSpaceTagTexture('PARQUEO REMOTO • POSICIONES R-01 / R-02', 'ESTACIONAMIENTO EN PLATAFORMA SIN MANGA', '#38bdf8'), side: THREE.DoubleSide })
   );
-  remSign.position.set(1, 7.6, 15.0);
+  remSign.position.set(1, 8.8, 15.0);
   remoteGroup.add(remSign);
   group.add(remoteGroup);
+
+  // =========================================================================
+  // 9. STATIC PARKED AIRCRAFT AT PUERTA 22 (NACIONAL)
+  // =========================================================================
+  const gate22Jet = buildStaticParkedJet({
+    reg: 'OB-220-NAC',
+    subtitle: 'PUERTA 22 • NACIONAL',
+    tailColor: 0xd97706,
+    accentHex: '#d97706',
+    scale: 0.96,
+  });
+  gate22Jet.position.set(-42.6, 0, -9.5); // Aligned cleanly with Manga Puerta 22 seal (-40.9, -3.5)
+  group.add(gate22Jet);
 
   scene.add(group);
 
