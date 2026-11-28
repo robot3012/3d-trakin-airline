@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JORGE PALACIOS 3D (LIM) — Maqueta Interactiva y Recorrido del Turista</title>
+  <title>AeroBase 09/27 — Aeropuerto Básico Landside y Airside 3D</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -18,8 +18,8 @@
         <div class="radar-sweep"></div>
         <div class="radar-ring"></div>
       </div>
-      <h2>JORGE PALACIOS <span class="accent">LIM 3D</span></h2>
-      <p id="loader-status">Construyendo Aeropuerto de Lima: pistas 16L/34R, viaducto, colas check-in, seguridad, migraciones y nave...</p>
+      <h2>AEROBASE <span class="accent">09/27</span></h2>
+      <p id="loader-status">Construyendo aeropuerto básico: Landside (pasos 1–6) y Airside (Pista 09/27, ILS, VOR, PAPI)...</p>
       <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
       <div class="loader-error hidden" id="loader-error">
         <div class="loader-error-title" id="loader-error-title">No se pudo inicializar la vista 3D</div>
@@ -39,12 +39,12 @@
         </svg>
       </div>
       <div>
-        <div class="brand-title">JORGE PALACIOS <span class="accent">LIM 3D</span></div>
-        <div class="brand-sub">Aeropuerto Internacional de Lima • Perú</div>
+        <div class="brand-title">AEROBASE <span class="accent">09/27</span></div>
+        <div class="brand-sub">Modelo Básico • Landside &amp; Airside</div>
       </div>
       <div class="zone-pill" id="zone-indicator">
         <span class="pulse-dot"></span>
-        <span id="zone-name">Maqueta JORGE PALACIOS (LIM)</span>
+        <span id="zone-name">Maqueta Aeropuerto 09/27</span>
       </div>
     </div>
 
@@ -54,15 +54,15 @@
         <button class="seg-btn" id="btn-mode-walk" data-mode="walk">🚶 Explorar a Pie</button>
       </div>
 
-      <button class="hud-btn active" id="btn-zones-overlay" title="Mostrar división de las 3 grandes zonas (Lado Tierra, Frontera, Lado Aire)">
-        <span>🗺️</span> 3 Zonas
+      <button class="hud-btn active" id="btn-zones-overlay" title="Mostrar división Landside / Airside">
+        <span>🗺️</span> Land / Air
       </button>
 
-      <button class="hud-btn active" id="btn-expo-toggle" title="Abrir/ocultar Guía de Exposición por zonas">
-        <span>🎤</span> Exposición
+      <button class="hud-btn active" id="btn-expo-toggle" title="Abrir/ocultar Guía Landside y Airside">
+        <span>🎤</span> Guía
       </button>
 
-      <button class="hud-btn" id="btn-cutaway" title="Levantar techos para vista corte de maqueta">
+      <button class="hud-btn" id="btn-cutaway" title="Levantar techos del terminal">
         <span>🏗️</span> Corte Techo
       </button>
 
@@ -78,113 +78,106 @@
     </div>
   </header>
 
-  <!-- Left Panel: Live Radar, Flight Tracking & Quick Zones -->
+  <!-- Left Panel: Live Radar & Flight Tracking -->
   <aside class="hud-left" id="radar-panel">
     <div class="panel-header">
       <div class="panel-title">
-        <span class="live-badge">SPJC</span>
-        RADAR &amp; TRACKING LIM
+        <span class="live-badge">09/27</span>
+        RADAR &amp; TRACKING
       </div>
       <button class="icon-btn" id="btn-toggle-radar" title="Minimizar panel">−</button>
     </div>
 
     <div class="panel-body" id="radar-panel-body">
-      <!-- Live 2D Canvas Mini-Radar -->
       <div class="radar-canvas-wrap">
         <canvas id="minimap-canvas" width="248" height="196"></canvas>
         <div class="radar-legend">
           <span><i class="dot dot-you"></i> Tú</span>
           <span><i class="dot dot-plane"></i> Vuelos</span>
-          <span><i class="dot dot-gate"></i> Puerta A1</span>
+          <span><i class="dot dot-gate"></i> P22 / P16</span>
         </div>
       </div>
 
-      <!-- Boarding Pass / Passenger Tracking Status -->
       <div class="boarding-card">
         <div class="boarding-head">
-          <span>TRACKING TURISTA • LIM → MAD</span>
-          <strong class="mono">LA-2462</strong>
+          <span>BOARDING PASS • SALIDA</span>
+          <strong class="mono">INT-160</strong>
         </div>
         <div class="boarding-route">
           <div>
-            <small>PUERTA</small>
-            <strong>A1</strong>
+            <small>NAC</small>
+            <strong>P22</strong>
           </div>
           <div class="route-arrow">✈</div>
           <div>
-            <small>MANGA</small>
-            <strong>M-01</strong>
+            <small>INT</small>
+            <strong>P16</strong>
           </div>
           <div class="route-arrow">→</div>
           <div>
-            <small>ASIENTO</small>
-            <strong>4A</strong>
+            <small>PISTA</small>
+            <strong>09/27</strong>
           </div>
         </div>
         <div class="boarding-status" id="passenger-status-text">
-          Estado: Vista general Aeropuerto JORGE PALACIOS (LIM)
+          Estado: Vista general Aeropuerto 09/27
         </div>
       </div>
 
-      <!-- Live Flights List -->
-      <div class="section-label">TRÁFICO PISTA 16L/34R Y PUERTAS</div>
+      <div class="section-label">TRÁFICO EN PISTA 09/27 Y PUERTAS</div>
       <div class="flight-list" id="flight-list"></div>
 
-      <!-- Quick Zone & Operations Buttons -->
-      <div class="section-label">ZONAS CLAVE DEL AEROPUERTO</div>
+      <div class="section-label">ACCESOS RÁPIDOS</div>
       <div class="manga-controls">
         <button class="action-btn" id="btn-view-security">
-          🛡️ Inspección Seguridad &amp; Objetos Peligrosos
+          🛡️ Seguridad: Bandejas, Rayos X y Arco
         </button>
-        <button class="action-btn" id="btn-view-baggage">
-          🧳 Recojo de Equipaje (Carrusel Cinta 1)
+        <button class="action-btn secondary" id="btn-view-baggage">
+          🧳 Check-in &amp; Entrega de Maleta
         </button>
         <button class="action-btn secondary" id="btn-view-ramp">
-          ⛽ Plataforma &amp; Rampa GSE
+          ⛽ Plataforma &amp; Handling
         </button>
         <button class="action-btn secondary" id="btn-view-hangars">
-          🏭 Hangar MRO &amp; Nueva Torre ATC
+          🏭 Mantenimiento y Hangares
         </button>
         <button class="action-btn secondary" id="btn-seat-view">
-          💺 Vista Pasajero (Ventanilla Asiento 4A)
+          💺 Vista Pasajero (Asiento 4A)
         </button>
         <button class="action-btn secondary" id="btn-cockpit-view">
-          👨‍✈️ Entrar a Cabina de Mando (Cockpit)
+          👨‍✈️ Cabina de Pilotos (Cockpit)
         </button>
         <button class="action-btn secondary" id="btn-toggle-manga-a2">
-          🔗 Desacoplar / Acoplar Manga A2
+          🔗 Desacoplar / Acoplar Manga Puerta 22
         </button>
       </div>
     </div>
   </aside>
 
-  <!-- Right Panel: 3-Zone Exposition Guide (Lado Tierra / Frontera / Lado Aire) -->
+  <!-- Right Panel: 2-Tab Exposition Guide (LANDSIDE 1-6 / AIRSIDE 20) -->
   <aside class="hud-right" id="expo-panel">
     <div class="panel-header">
       <div class="panel-title">
-        <span class="live-badge expo-badge">EXPO</span>
-        GUÍA 3 ZONAS DEL AEROPUERTO
+        <span class="live-badge expo-badge">GUÍA</span>
+        LANDSIDE &amp; AIRSIDE
       </div>
       <button class="icon-btn" id="btn-toggle-expo-collapse" title="Minimizar guía">−</button>
     </div>
 
     <div class="panel-body expo-body">
-      <!-- 3 Macro-Zone Tabs -->
-      <div class="expo-tabs">
-        <button class="expo-tab tab-tierra active" data-expo-zone="tierra">1. Lado Tierra</button>
-        <button class="expo-tab tab-frontera" data-expo-zone="frontera">2. Frontera</button>
-        <button class="expo-tab tab-aire" data-expo-zone="aire">3. Lado Aire</button>
+      <div class="expo-tabs expo-tabs-two">
+        <button class="expo-tab tab-tierra active" data-expo-zone="landside">🟢 LANDSIDE (1–6)</button>
+        <button class="expo-tab tab-aire" data-expo-zone="airside">🔵 AIRSIDE (Pista 09/27)</button>
       </div>
 
-      <!-- Active Presenter Slide Card -->
-      <div class="expo-card zone-tierra" id="expo-active-card">
+      <div class="expo-card zone-landside" id="expo-active-card">
         <div class="expo-card-meta">
-          <span class="expo-zone-tag" id="expo-zone-tag">1. LADO TIERRA • Zona pública</span>
-          <span class="expo-counter mono" id="expo-counter">1 / 29</span>
+          <span class="expo-zone-tag" id="expo-zone-tag">LANDSIDE • Paso 1 de 6</span>
+          <span class="expo-counter mono" id="expo-counter">1 / 20</span>
         </div>
-        <div class="expo-card-title" id="expo-card-title">Panorama: Lado Tierra (Entra cualquiera)</div>
+        <div class="expo-card-title" id="expo-card-title">1) Entra al aeropuerto — Lado Tierra</div>
         <p class="expo-card-summary" id="expo-card-summary">
-          Es la zona pública donde llegas desde la ciudad: vías de acceso, estacionamientos, hotel, carga, hall principal y check-in.
+          Llegada en bus o taxi al viaducto público e ingreso principal al Hall de Salidas.
         </p>
         <div class="expo-nav-row">
           <button class="expo-nav-btn" id="btn-expo-prev">◀ Anterior</button>
@@ -192,7 +185,6 @@
         </div>
       </div>
 
-      <!-- Clickable Zone Items List -->
       <div class="expo-list" id="expo-list"></div>
     </div>
   </aside>
@@ -202,7 +194,7 @@
     <div class="telemetry-head">
       <div>
         <span class="live-badge">TRACKING ACTIVO</span>
-        <strong id="tel-callsign" class="mono">H2-5104</strong>
+        <strong id="tel-callsign" class="mono">AV-090</strong>
       </div>
       <button class="icon-btn" id="btn-stop-flight-track" title="Dejar de seguir vuelo">✕</button>
     </div>
@@ -210,7 +202,7 @@
       <div><small>FASE</small><strong id="tel-phase">Despegue</strong></div>
       <div><small>VELOCIDAD</small><strong id="tel-speed" class="mono">145 kt</strong></div>
       <div><small>ALTITUD</small><strong id="tel-alt" class="mono">320 ft</strong></div>
-      <div><small>RUMBO</small><strong id="tel-hdg" class="mono">160°</strong></div>
+      <div><small>RUMBO</small><strong id="tel-hdg" class="mono">090°</strong></div>
     </div>
   </div>
 
@@ -218,60 +210,32 @@
   <div class="walk-hints hidden" id="walk-hints">
     <div class="hint-chip"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Caminar</div>
     <div class="hint-chip"><kbd>Arrastrar Mouse</kbd> Mirar alrededor</div>
-    <div class="hint-chip"><kbd>Shift</kbd> Caminar rápido</div>
+    <div class="hint-chip"><kbd>Doble Clic</kbd> Acercar a zona</div>
     <div class="hint-chip"><kbd>R</kbd> Volver a Maqueta</div>
   </div>
 
-  <!-- Bottom Interactive 9-Step Tourist Journey Tracking Bar -->
+  <!-- Bottom Interactive 8-Step Journey Bar -->
   <footer class="hud-bottom">
     <div class="tour-controls">
       <button class="tour-play-btn" id="btn-auto-tour">
         <span id="tour-play-icon">▶</span>
-        <span id="tour-play-label">Recorrido Turista Completo</span>
+        <span id="tour-play-label">Recorrido Completo (1→6)</span>
       </button>
       <div class="tour-progress-text" id="tour-step-desc">
-        Recorre paso a paso el JORGE PALACIOS: Llegada en AeroDirecto/Taxi → Cola Check-in → Seguridad Rayos X → Migraciones → Duty Free → Manga → Avión.
+        Flujo paso a paso: 1) Entrada → 2) Check-in → 3) Migraciones → 4) Seguridad (El Arco) → 5) Puerta 22 Nacional → 6) Puerta 16 Internacional.
       </div>
     </div>
 
     <div class="journey-track" id="journey-track">
       <div class="journey-line"><div class="journey-fill" id="journey-fill"></div></div>
-      <button class="step-node active" data-step="0">
-        <span class="step-dot">1</span>
-        <span class="step-label">Maqueta LIM</span>
-      </button>
-      <button class="step-node" data-step="1">
-        <span class="step-dot">2</span>
-        <span class="step-label">Llegada &amp; Entrada</span>
-      </button>
-      <button class="step-node" data-step="2">
-        <span class="step-dot">3</span>
-        <span class="step-label">Cola Check-in</span>
-      </button>
-      <button class="step-node" data-step="3">
-        <span class="step-dot">4</span>
-        <span class="step-label">Seguridad Rayos X</span>
-      </button>
-      <button class="step-node" data-step="4">
-        <span class="step-dot">5</span>
-        <span class="step-label">Migraciones</span>
-      </button>
-      <button class="step-node" data-step="5">
-        <span class="step-dot">6</span>
-        <span class="step-label">Duty Free &amp; Plaza</span>
-      </button>
-      <button class="step-node" data-step="6">
-        <span class="step-dot">7</span>
-        <span class="step-label">Sala &amp; Manga A1</span>
-      </button>
-      <button class="step-node" data-step="7">
-        <span class="step-dot">8</span>
-        <span class="step-label">Interior Nave</span>
-      </button>
-      <button class="step-node" data-step="8">
-        <span class="step-dot">9</span>
-        <span class="step-label">Pistas 16L/34R</span>
-      </button>
+      <button class="step-node active" data-step="0"><span class="step-dot">0</span><span class="step-label">Maqueta 09/27</span></button>
+      <button class="step-node" data-step="1"><span class="step-dot">1</span><span class="step-label">Entra Tierra</span></button>
+      <button class="step-node" data-step="2"><span class="step-dot">2</span><span class="step-label">Check-in</span></button>
+      <button class="step-node" data-step="3"><span class="step-dot">3</span><span class="step-label">Migraciones</span></button>
+      <button class="step-node" data-step="4"><span class="step-dot">4</span><span class="step-label">Seguridad Arco</span></button>
+      <button class="step-node" data-step="5"><span class="step-dot">5</span><span class="step-label">Nacional P22</span></button>
+      <button class="step-node" data-step="6"><span class="step-dot">6</span><span class="step-label">Internac. P16</span></button>
+      <button class="step-node" data-step="7"><span class="step-dot">7</span><span class="step-label">Airside 09/27</span></button>
     </div>
   </footer>
 

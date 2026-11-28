@@ -163,7 +163,7 @@ export function buildJetBridges(scene) {
     cab.add(cabSouthExt);
 
     // Welcome Aboard Sign inside the Docking Cab facing South (+z)
-    const welcomeTex = createSignTexture('BIENVENIDOS A BORDO • LIMA', '← INGRESO VUELO LA-2462 • PUERTA L1', '#061529', '#10b981');
+    const welcomeTex = createSignTexture('PUERTA 16 • INTERNACIONAL', '← ABORDAJE VUELO INT-160 • SUBIR AL AVIÓN', '#082f49', '#38bdf8');
     const welcomeSign = new THREE.Mesh(
       new THREE.BoxGeometry(2.3, 0.56, 0.08),
       new THREE.MeshBasicMaterial({ map: welcomeTex })

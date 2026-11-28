@@ -71,8 +71,8 @@ export function createCameraController(camera, domElement) {
       const u = THREE.MathUtils.clamp((12.0 - z) / 14.4, 0, 1);
       return 3.2 + u * 0.2 + 1.62;
     }
-    // Inside 108m JORGE PALACIOS Terminal or Elevated Departures Viaduct (z = 12..154.5)
-    if (x >= -66 && x <= 66 && z >= 12.0 && z <= 154.5) {
+    // Inside 90m Basic Terminal or Elevated Departures Deck (z = 12..134.5)
+    if (x >= -64 && x <= 64 && z >= 12.0 && z <= 134.5) {
       return 3.2 + 1.68;
     }
     // Ground level (apron/tarmac/runway observation)
@@ -103,10 +103,10 @@ export function createCameraController(camera, domElement) {
       const forward = new THREE.Vector3();
       camera.getWorldDirection(forward);
       syncWalkAnglesFromLookAt(camera.position, camera.position.clone().add(forward));
-      // If coming from high orbit view, gently drop to JORGE PALACIOS Tourist Arrival Plaza
+      // If coming from high orbit view, gently drop to Airport Entry Plaza
       if (camera.position.y > 14) {
-        camera.position.set(0, 4.95, 147.5);
-        syncWalkAnglesFromLookAt(camera.position, new THREE.Vector3(0, 5.2, 120));
+        camera.position.set(0, 4.95, 126.5);
+        syncWalkAnglesFromLookAt(camera.position, new THREE.Vector3(0, 5.2, 100));
       }
       applyWalkOrientation();
     } else if (mode === 'tour') {

@@ -331,7 +331,7 @@ let isAutoTourPlaying = false;
 let autoTourProgress = 0;
 let activeStepIdx = 0;
 let activeExpoIdx = 0;
-let activeExpoZoneFilter = 'tierra';
+let activeExpoZoneFilter = 'landside';
 
 function updateModeButtons(activeMode) {
   btnModeOrbit.classList.toggle('active', activeMode === 'orbit');
@@ -610,14 +610,14 @@ function buildFlightListUI() {
     btn.addEventListener('click', () => {
       stopAutoTour();
       if (f.isHero) {
-        goToStep(7);
+        goToStep(6);
         return;
       }
       camCtrl.trackFlight(f);
       telemetryCard.classList.remove('hidden');
       updateFlightListHighlight(f.id);
       updateModeButtons('flight');
-      updateJourneyStepUI(8, `Haciendo tracking en vivo del vuelo ${f.callsign} (${f.route}).`);
+      updateJourneyStepUI(7, `Haciendo tracking en vivo del vuelo ${f.callsign} (${f.route}).`);
     });
     flightListEl.appendChild(btn);
     flightButtons.set(f.id, btn);
@@ -652,15 +652,14 @@ focusRing.visible = false;
 scene.add(focusRing);
 let focusRingTimer = 0;
 
-// Solid building exclusion AABBs so an exterior double-click camera NEVER lands inside or behind a wall/roof!
+// Solid building exclusion AABBs for Basic 09/27 Airport layout
 const BUILDING_OBSTACLES = [
-  { xMin: -58, xMax: 58, yMin: 0, yMax: 18.5, zMin: 7.5, zMax: 124.5 },     // Terminal JORGE PALACIOS + Roof
-  { xMin: 86, xMax: 126, yMin: 0, yMax: 25, zMin: 132, zMax: 164 },         // Hotel Aeropuerto
-  { xMin: -118, xMax: -74, yMin: 0, yMax: 18, zMin: -34, zMax: 6 },         // Hangar MRO
-  { xMin: -160, xMax: -108, yMin: 0, yMax: 15, zMin: 74, zMax: 112 },       // Terminal de Carga
-  { xMin: 108, xMax: 142, yMin: 0, yMax: 13, zMin: -46, zMax: -24 },        // Estación de Bomberos
-  { xMin: 79, xMax: 105, yMin: 0, yMax: 54, zMin: 7, zMax: 29 },            // Nueva Torre ATC
-  { xMin: -172, xMax: -132, yMin: 0, yMax: 12, zMin: -63, zMax: -43 },      // Tanques Combustible JET A-1
+  { xMin: -58, xMax: 58, yMin: 0, yMax: 16.5, zMin: 7.5, zMax: 106.5 },     // Terminal 09/27 + Roof
+  { xMin: -134, xMax: -90, yMin: 0, yMax: 18, zMin: -34, zMax: 6 },         // Mantenimiento y Hangares
+  { xMin: 98, xMax: 146, yMin: 0, yMax: 15, zMin: 20, zMax: 58 },           // Terminal de Carga (East)
+  { xMin: 110, xMax: 144, yMin: 0, yMax: 13, zMin: -46, zMax: -24 },        // Bomberos SEI
+  { xMin: -92, xMax: -68, yMin: 0, yMax: 50, zMin: 14, zMax: 34 },          // Torre de Control (West)
+  { xMin: -174, xMax: -134, yMin: 0, yMax: 12, zMin: -63, zMax: -43 },      // Tanques Combustible JET A-1
 ];
 
 function isInsideBuildingObstacle(pt, ignoreTerminal = false) {
@@ -715,7 +714,7 @@ function hasClearLineOfSight(targetPt, camPt) {
 }
 
 function computeSafeFocusView(hitPt) {
-  const inTerminalFootprint = hitPt.x >= -54 && hitPt.x <= 54 && hitPt.z >= 11.5 && hitPt.z <= 120.5;
+  const inTerminalFootprint = hitPt.x >= -54 && hitPt.x <= 54 && hitPt.z >= 11.5 && hitPt.z <= 102.5;
   const inHeroCabin =
     hitPt.x >= -6.6 && hitPt.x <= -1.8 && hitPt.z >= -25.0 && hitPt.z <= 2.5 && hitPt.y >= 3.2 && hitPt.y <= 6.8;
 
@@ -731,42 +730,40 @@ function computeSafeFocusView(hitPt) {
     };
   }
 
-  // 2. Clicking on or inside the 108m Terminal JORGE PALACIOS
+  // 2. Clicking on or inside the 90m Basic 09/27 Terminal
   if (inTerminalFootprint) {
-    const clickedRoofOrFromHigh = hitPt.y > 9.3 || camera.position.y > 14.5;
+    const clickedRoofOrFromHigh = hitPt.y > 9.0 || camera.position.y > 14.5;
     if (clickedRoofOrFromHigh || isCutaway) {
-      // Lift cutaway automatically so roof NEVER blocks the interior view!
       const target = new THREE.Vector3(
         THREE.MathUtils.clamp(hitPt.x, -48, 48),
         4.4,
-        THREE.MathUtils.clamp(hitPt.z, 16, 116)
+        THREE.MathUtils.clamp(hitPt.z, 16, 98)
       );
       const camPos = new THREE.Vector3(
         THREE.MathUtils.clamp(target.x + 10, -52, 52),
         18.5,
-        Math.min(132, target.z + 18)
+        Math.min(116, target.z + 18)
       );
       return { camPos, target, mode: 'orbit', autoCutaway: true };
     }
 
-    // Already walking inside the terminal: keep camera safely inside the same zone compartment (never inside/behind a wall!)
     const target = new THREE.Vector3(
       THREE.MathUtils.clamp(hitPt.x, -50, 50),
       THREE.MathUtils.clamp(hitPt.y, 4.2, 6.2),
-      THREE.MathUtils.clamp(hitPt.z, 14, 118)
+      THREE.MathUtils.clamp(hitPt.z, 14, 100)
     );
     const dir = new THREE.Vector3(camera.position.x - target.x, 0, camera.position.z - target.z);
     if (dir.lengthSq() < 0.01) dir.set(0, 0, 1);
     dir.normalize();
 
     let camX = THREE.MathUtils.clamp(target.x + dir.x * 7.5, -50.5, 50.5);
-    let camZ = THREE.MathUtils.clamp(target.z + dir.z * 7.5, 14.5, 117.5);
-    // Keep camera on the same side of the internal glass dividers (z = 89.5 and z = 65.5)
-    if (target.z > 90 && camZ < 91.5) camZ = 93.0;
-    if (target.z <= 89 && target.z >= 66 && (camZ > 88 || camZ < 67.5)) {
-      camZ = THREE.MathUtils.clamp(target.z + 6.5, 67.5, 87.8);
+    let camZ = THREE.MathUtils.clamp(target.z + dir.z * 7.5, 14.5, 99.5);
+    // Keep camera on the same side of the internal glass dividers (z = 72.0 and z = 56.0)
+    if (target.z > 72.5 && camZ < 73.5) camZ = 75.0;
+    if (target.z <= 71.5 && target.z >= 56.5 && (camZ > 70.5 || camZ < 58.0)) {
+      camZ = THREE.MathUtils.clamp(target.z + 6.0, 58.0, 70.2);
     }
-    if (target.z < 65 && camZ > 63.8) camZ = 62.5;
+    if (target.z < 55.5 && camZ > 54.2) camZ = 53.0;
 
     return {
       camPos: new THREE.Vector3(camX, 5.02, camZ),
@@ -855,7 +852,7 @@ minimapCanvas.addEventListener('click', (e) => {
   const nx = (e.clientX - rect.left) / rect.width;
   const nz = (e.clientY - rect.top) / rect.height;
   const wx = nx * 380 - 190;
-  const wz = nz * 310 - 135;
+  const wz = nz * 315 - 140;
 
   stopAutoTour();
   telemetryCard.classList.add('hidden');

@@ -677,6 +677,10 @@ html, body {
   gap: 5px;
 }
 
+.expo-tabs.expo-tabs-two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .expo-tab {
   border: 1px solid rgba(148, 197, 255, 0.16);
   background: rgba(255, 255, 255, 0.04);
@@ -726,7 +730,8 @@ html, body {
   border-color: rgba(245, 158, 11, 0.55);
 }
 
-.expo-card.zone-aire {
+.expo-card.zone-aire,
+.expo-card.zone-airside {
   border-color: rgba(56, 189, 248, 0.55);
 }
 
@@ -748,7 +753,8 @@ html, body {
   color: #fde68a;
 }
 
-.expo-card.zone-aire .expo-zone-tag {
+.expo-card.zone-aire .expo-zone-tag,
+.expo-card.zone-airside .expo-zone-tag {
   color: #7dd3fc;
 }
 
@@ -992,7 +998,7 @@ html, body {
 .journey-track {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   gap: 4px;
   align-items: start;
 }

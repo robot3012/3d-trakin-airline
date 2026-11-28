@@ -180,23 +180,23 @@ export function buildAirTraffic(scene, heroAircraftGroup) {
   const group = new THREE.Group();
   group.name = 'AirTrafficJorgeChavez';
 
-  // --- 1. PARKED AIRCRAFT AT PUERTA A2 & PUERTA A3 ---
-  const plane14 = createExteriorAirliner(0x0ea5e9, 0x10b981, 0.92, 'EC-MYB', 'IBERIA • IB-6650');
+  // --- 1. PARKED AIRCRAFT AT PUERTA 22 (NACIONAL) & PUERTA 18 (INTERNACIONAL) ---
+  const plane14 = createExteriorAirliner(0xd97706, 0xfacc15, 0.92, 'OB-220-N', 'NACIONAL • PUERTA 22');
   plane14.position.set(-42.0, 0, -0.2);
   group.add(plane14);
 
-  const plane16 = createExteriorAirliner(0xdc2626, 0xfacc15, 0.92, 'N784AV', 'AVIANCA • AV-024');
+  const plane16 = createExteriorAirliner(0x0284c7, 0x38bdf8, 0.92, 'N784AV', 'INTERNACIONAL • PUERTA 18');
   plane16.position.set(34.0, 0, -0.2);
   group.add(plane16);
 
-  // --- 2. LIVE ANIMATED AIRCRAFT ON RUNWAY 16L/34R & TAXIWAY ALPHA ---
-  const takeoffPlane = createExteriorAirliner(0x1e1b6e, 0xe11d48, 0.88, 'CC-AZQ', 'SKY • H2-5104');
+  // --- 2. LIVE ANIMATED AIRCRAFT ON RUNWAY 09/27 & TAXIWAY ALPHA ---
+  const takeoffPlane = createExteriorAirliner(0x0d9488, 0x22d3ee, 0.88, 'CC-AZQ', 'PISTA 09 • DESPEGUE');
   group.add(takeoffPlane);
 
-  const landingPlane = createExteriorAirliner(0x0284c7, 0x22d3ee, 0.88, 'OB-2198-P', 'LIMA • IB-6650');
+  const landingPlane = createExteriorAirliner(0x0284c7, 0xf59e0b, 0.88, 'OB-2198-P', 'PISTA 09 • ATERRIZAJE');
   group.add(landingPlane);
 
-  const taxiPlane = createExteriorAirliner(0xdc2626, 0xf59e0b, 0.85, 'HK-5312', 'RODAJE • AV-024');
+  const taxiPlane = createExteriorAirliner(0xdc2626, 0xf59e0b, 0.85, 'HK-5312', 'RODAJE • TAXIWAY A');
   group.add(taxiPlane);
 
   const smokeMat = new THREE.MeshBasicMaterial({
@@ -212,9 +212,9 @@ export function buildAirTraffic(scene, heroAircraftGroup) {
 
   const flights = [
     {
-      id: 'LA-2462',
-      callsign: 'LA-2462',
-      route: 'Puerta A1 • Lima → Madrid',
+      id: 'INT-160',
+      callsign: 'INT-160',
+      route: 'Puerta 16 • Internacional',
       phase: 'Embarcando',
       statusClass: 'status-boarding',
       speedKt: 0,
@@ -225,35 +225,35 @@ export function buildAirTraffic(scene, heroAircraftGroup) {
       isHero: true,
     },
     {
-      id: 'H2-5104',
-      callsign: 'H2-5104',
-      route: 'Pista 16L • Lima → Cusco',
+      id: 'AV-090',
+      callsign: 'AV-090',
+      route: 'Pista 09 • Despegue',
       phase: 'Despegando',
       statusClass: 'status-takeoff',
       speedKt: 145,
       altitudeFt: 0,
-      headingDeg: 160,
+      headingDeg: 90,
       position: new THREE.Vector3(-135, 0, -92),
       mesh: takeoffPlane,
       isHero: false,
     },
     {
-      id: 'IB-6650',
-      callsign: 'IB-6650',
-      route: 'Pista 16L • Desde Miami',
+      id: 'SK-274',
+      callsign: 'SK-274',
+      route: 'Pista 09 • Aterrizaje',
       phase: 'Aproximación',
       statusClass: 'status-landing',
       speedKt: 132,
       altitudeFt: 450,
-      headingDeg: 160,
+      headingDeg: 90,
       position: new THREE.Vector3(-210, 28, -92),
       mesh: landingPlane,
       isHero: false,
     },
     {
-      id: 'AV-024',
-      callsign: 'AV-024',
-      route: 'Rodaje Alpha • Bogotá',
+      id: 'IB-410',
+      callsign: 'IB-410',
+      route: 'Rodaje Alpha → Puerta 18',
       phase: 'En Rodaje',
       statusClass: 'status-taxi',
       speedKt: 18,

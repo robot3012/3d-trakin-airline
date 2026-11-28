@@ -94,22 +94,22 @@ export function createRunwayTexture() {
     drawThreshold(220);
     drawThreshold(w - 98);
 
-    // Designador de pista: 16L / 34R
+    // Designador de pista: 09 (West after displaced threshold) & 27 (East)
     ctx.fillStyle = '#eef4fa';
-    ctx.font = 'bold 74px Inter, sans-serif';
+    ctx.font = 'bold 84px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     ctx.save();
     ctx.translate(338, h / 2);
     ctx.rotate(Math.PI / 2);
-    ctx.fillText('16L', 0, 0);
+    ctx.fillText('09', 0, 0);
     ctx.restore();
 
     ctx.save();
     ctx.translate(w - 154, h / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.fillText('34R', 0, 0);
+    ctx.fillText('27', 0, 0);
     ctx.restore();
 
     // ICAO Precision Touchdown Zone Markings in exact order from each threshold inward:
@@ -184,18 +184,17 @@ export function createApronTexture() {
 
 export function createTerrazzoTexture() {
   return makeCanvasTexture(512, 512, (ctx, w, h) => {
-    // Warm modern JORGE PALACIOS stone-beige terrazzo
-    ctx.fillStyle = '#e6e1d8';
+    // Cool crisp modern architectural silver-gray marble floor (distinct from main!)
+    ctx.fillStyle = '#dde6f0';
     ctx.fillRect(0, 0, w, h);
 
-    const colors = ['#d2cabd', '#f2eee7', '#b8ae9e', '#c9c0b1'];
-    for (let i = 0; i < 2000; i++) {
+    const colors = ['#c7d5e4', '#eef4fa', '#b3c4d6', '#d2dfec'];
+    for (let i = 0; i < 1800; i++) {
       ctx.fillStyle = colors[i % colors.length];
       ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
     }
 
-    // Polished tile grid
-    ctx.strokeStyle = 'rgba(130, 120, 105, 0.28)';
+    ctx.strokeStyle = 'rgba(100, 122, 148, 0.28)';
     ctx.lineWidth = 2;
     const step = 64;
     for (let i = 0; i <= w; i += step) {
@@ -208,7 +207,7 @@ export function createTerrazzoTexture() {
       ctx.lineTo(w, i);
       ctx.stroke();
     }
-  }, 14, 16);
+  }, 14, 14);
 }
 
 export function createCarpetTexture(primary = '#1a365d', stripe = '#2b588e') {
@@ -231,31 +230,30 @@ export function createFIDSTexture() {
     ctx.fillStyle = '#071121';
     ctx.fillRect(0, 0, w, h);
 
-    // Peruvian crimson + LAP blue header bar
-    ctx.fillStyle = '#b91c1c';
+    // Distinct modern teal-blue header
+    ctx.fillStyle = '#0284c7';
     ctx.fillRect(0, 0, 18, 66);
-    ctx.fillStyle = '#0c4a6e';
+    ctx.fillStyle = '#0f2942';
     ctx.fillRect(18, 0, w - 18, 66);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 28px Inter, sans-serif';
-    ctx.fillText('✈  SALIDAS / DEPARTURES  •  JORGE PALACIOS LIMA (LIM)', 34, 43);
+    ctx.fillText('✈  SALIDAS / DEPARTURES  •  AEROPUERTO INTERNACIONAL 09/27', 34, 43);
 
-    // Column titles
     ctx.fillStyle = '#94a3b8';
     ctx.font = 'bold 18px JetBrains Mono, monospace';
     ctx.fillText('VUELO', 28, 102);
-    ctx.fillText('DESTINO', 175, 102);
-    ctx.fillText('HORA', 475, 102);
+    ctx.fillText('TIPO / DESTINO', 175, 102);
+    ctx.fillText('HORA', 485, 102);
     ctx.fillText('PUERTA', 595, 102);
     ctx.fillText('ESTADO', 735, 102);
 
     const rows = [
-      ['LA-2462', 'MADRID (MAD)', '12:45', 'A1', 'EMBARCANDO', '#10b981'],
-      ['H2-5104', 'CUSCO (CUZ)', '12:25', '16L', 'DESPEGANDO', '#f59e0b'],
-      ['IB-6650', 'MIAMI (MIA)', '12:30', 'A2', 'ATERRIZANDO', '#38bdf8'],
-      ['AV-024', 'BOGOTÁ (BOG)', '13:10', 'A3', 'EN RODAJE', '#a78bfa'],
-      ['KL-744', 'ÁMSTERDAM (AMS)', '13:55', 'A2', 'CHECK-IN', '#e2e8f0'],
-      ['LA-2015', 'AREQUIPA (AQP)', '14:20', 'A3', 'A TIEMPO', '#94a3b8'],
+      ['INT-160', 'INTERNACIONAL • MADRID', '12:45', '16', 'EMBARCANDO', '#38bdf8'],
+      ['NAC-220', 'NACIONAL • DESTINO SUR', '12:30', '22', 'EMBARCANDO', '#f59e0b'],
+      ['AV-090', 'INTERNACIONAL • BOGOTÁ', '12:55', '09', 'DESPEGANDO', '#10b981'],
+      ['SK-274', 'NACIONAL • NORTE', '13:15', '27', 'ATERRIZANDO', '#a78bfa'],
+      ['IB-410', 'INTERNACIONAL • PARÍS', '13:40', '16', 'EN RODAJE', '#e2e8f0'],
+      ['LA-225', 'NACIONAL • CENTRAL', '14:10', '22', 'CHECK-IN', '#94a3b8'],
     ];
 
     rows.forEach((r, idx) => {
@@ -267,17 +265,17 @@ export function createFIDSTexture() {
       ctx.fillStyle = '#38bdf8';
       ctx.fillText(r[0], 28, y);
 
-      ctx.font = 'bold 21px Inter, sans-serif';
+      ctx.font = 'bold 20px Inter, sans-serif';
       ctx.fillStyle = '#f8fafc';
       ctx.fillText(r[1], 175, y);
 
       ctx.font = '21px JetBrains Mono, monospace';
       ctx.fillStyle = '#cbd5e1';
-      ctx.fillText(r[2], 475, y);
+      ctx.fillText(r[2], 485, y);
 
       ctx.fillStyle = '#fde047';
       ctx.font = 'bold 22px JetBrains Mono, monospace';
-      ctx.fillText(r[3], 612, y);
+      ctx.fillText(r[3], 615, y);
 
       ctx.fillStyle = r[5];
       ctx.font = 'bold 20px Inter, sans-serif';
@@ -313,18 +311,17 @@ export function createProhibitedItemsTexture() {
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, w, h);
 
-    // Warning red header
-    ctx.fillStyle = '#dc2626';
+    ctx.fillStyle = '#0284c7';
     ctx.fillRect(0, 0, w, 58);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 24px Inter, sans-serif';
-    ctx.fillText('⚠  CONTROL DE SEGURIDAD • PROHIBIDO', 22, 38);
+    ctx.font = 'bold 22px Inter, sans-serif';
+    ctx.fillText('CONTROL DE SEGURIDAD • PON EN LA BANDEJA', 18, 37);
 
     const items = [
-      ['💧', 'Líquidos > 100 ml', 'Retirar de mochila'],
-      ['✂️', 'Objetos cortantes', 'Tijeras, navajas, cúter'],
-      ['🔥', 'Inflamables / Gas', 'Encendedores, aerosoles'],
-      ['💻', 'Laptops y Baterías', 'Colocar en bandeja aparte'],
+      ['🎒', 'Mochila', 'Colócala en la bandeja'],
+      ['📱', 'Celular', 'Vacía tus bolsillos'],
+      ['🪢', 'Correa / Cinturón', 'Retira piezas metálicas'],
+      ['🧥', 'Casaca / Chaqueta', 'Pasa por Rayos X'],
     ];
 
     items.forEach((it, idx) => {
@@ -335,12 +332,11 @@ export function createProhibitedItemsTexture() {
 
       ctx.fillStyle = 'rgba(255,255,255,0.06)';
       ctx.fillRect(bx, by, 230, 98);
-      ctx.strokeStyle = idx < 3 ? '#ef4444' : '#38bdf8';
+      ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2;
       ctx.strokeRect(bx, by, 230, 98);
 
-      // Prohibited circle icon
-      ctx.fillStyle = idx < 3 ? 'rgba(239,68,68,0.22)' : 'rgba(56,189,248,0.22)';
+      ctx.fillStyle = 'rgba(56,189,248,0.22)';
       ctx.beginPath();
       ctx.arc(bx + 34, by + 49, 22, 0, Math.PI * 2);
       ctx.fill();
@@ -838,15 +834,15 @@ export function createCheckeredShelterTexture() {
 
 export function createGrassTexture() {
   return makeCanvasTexture(512, 512, (ctx, w, h) => {
-    // Lima Callao coastal airfield terrain (subtle coastal sage-green & sandy arid tones)
-    ctx.fillStyle = '#4a5a44';
+    // Crisp bright emerald-green regional airfield meadow (distinct from Lima's coastal terrain!)
+    ctx.fillStyle = '#285e3a';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 6500; i++) {
-      const g = 82 + Math.floor(Math.random() * 28);
-      ctx.fillStyle = `rgb(${Math.floor(g * 0.84)}, ${g}, ${Math.floor(g * 0.72)})`;
+      const g = 88 + Math.floor(Math.random() * 34);
+      ctx.fillStyle = `rgb(${Math.floor(g * 0.48)}, ${g}, ${Math.floor(g * 0.56)})`;
       ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
     }
-    ctx.fillStyle = 'rgba(255,255,255,0.025)';
+    ctx.fillStyle = 'rgba(255,255,255,0.035)';
     for (let y = 0; y < h; y += 64) {
       ctx.fillRect(0, y, w, 32);
     }
