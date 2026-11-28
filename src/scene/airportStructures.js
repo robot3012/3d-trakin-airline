@@ -5,6 +5,7 @@ import {
   createFuelTankLabelTexture,
   createSpaceTagTexture,
   createAircraftRegTexture,
+  createCheckeredShelterTexture,
 } from '../utils/textures.js';
 
 export function buildAirportStructures(scene) {
@@ -724,6 +725,256 @@ export function buildAirportStructures(scene) {
   sockGroup.add(sockPole, sockCone);
   group.add(sockGroup);
 
+  // =========================================================================
+  // 8. ESTACIONES ILS (Instrument Landing System: LOCALIZADOR + SENDA DE PLANEO)
+  // =========================================================================
+  const checkeredMat = new THREE.MeshStandardMaterial({ map: createCheckeredShelterTexture(), roughness: 0.6 });
+
+  // 8a. ILS LOCALIZER (LOC) — East end past Stopway aligned with Runway 16L/34R centerline (x = 183, z = -92)
+  const ilsLocGroup = new THREE.Group();
+  ilsLocGroup.name = 'EstacionILS_Localizer';
+  ilsLocGroup.position.set(183, 0, -92);
+
+  const locBeam = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 22), whiteConcreteMat);
+  locBeam.position.set(0, 2.2, 0);
+  ilsLocGroup.add(locBeam);
+  for (let z = -10; z <= 10; z += 2.0) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 2.2, 6), whiteConcreteMat);
+    leg.position.set(0, 1.1, z);
+    const dipole = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.22, 0.22), fireRedMat);
+    dipole.position.set(-0.6, 2.55, z);
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.9), whiteConcreteMat);
+    tip.position.set(-1.5, 2.55, z);
+    ilsLocGroup.add(leg, dipole, tip);
+  }
+  const locShelter = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.8, 4.6), checkeredMat);
+  locShelter.position.set(2.8, 1.4, -8.5);
+  locShelter.castShadow = true;
+  const locSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(11.5, 2.5),
+    new THREE.MeshBasicMaterial({
+      map: createSpaceTagTexture('ESTACIÓN ILS • LOCALIZADOR (LOC)', 'GUÍA LATERAL DE EJE DE PISTA 16L/34R', '#ef4444'),
+      side: THREE.DoubleSide,
+    })
+  );
+  locSign.position.set(0, 5.4, 0);
+  locSign.rotation.y = -Math.PI / 2;
+  ilsLocGroup.add(locShelter, locSign);
+  group.add(ilsLocGroup);
+
+  // 8b. ILS GLIDE SLOPE (GS / Senda de Planeo) — North of Runway 16L Aiming Point (x = -86, z = -121)
+  const ilsGsGroup = new THREE.Group();
+  ilsGsGroup.name = 'EstacionILS_GlideSlope';
+  ilsGsGroup.position.set(-86, 0, -121);
+
+  const gsMast = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 11.5, 8), fireRedMat);
+  gsMast.position.y = 5.75;
+  gsMast.castShadow = true;
+  // White bands on red tower + 3 directional Glide Slope antenna booms
+  [3.0, 6.2, 9.4].forEach((hy) => {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.1, 8), whiteConcreteMat);
+    band.position.y = hy;
+    const boom = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.25, 0.25), whiteConcreteMat);
+    boom.position.set(-1.2, hy, 0);
+    const dish = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.95, 1.6), fireRedMat);
+    dish.position.set(-2.4, hy, 0);
+    ilsGsGroup.add(band, boom, dish);
+  });
+  const gsShelter = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.8, 3.6), checkeredMat);
+  gsShelter.position.set(3.8, 1.4, 0);
+  gsShelter.castShadow = true;
+  const gsSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(12.2, 2.6),
+    new THREE.MeshBasicMaterial({
+      map: createSpaceTagTexture('ESTACIÓN ILS • SENDA DE PLANEO (GS)', 'GUÍA VERTICAL DE DESCENSO 3° • PISTA 16L', '#ef4444'),
+      side: THREE.DoubleSide,
+    })
+  );
+  gsSign.position.set(1.5, 12.8, 0);
+  ilsGsGroup.add(gsMast, gsShelter, gsSign);
+  group.add(ilsGsGroup);
+
+  // =========================================================================
+  // 9. ESTACIÓN VOR / DME (Doppler VOR Circular Counterpoise + Cone + 16 Antennas) at (+42, 0, -125)
+  // =========================================================================
+  const vorGroup = new THREE.Group();
+  vorGroup.name = 'EstacionVOR_DME';
+  vorGroup.position.set(42, 0, -125);
+
+  const vorPad = new THREE.Mesh(
+    new THREE.CylinderGeometry(8.5, 8.8, 0.22, 24),
+    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 })
+  );
+  vorPad.position.y = 0.11;
+  vorGroup.add(vorPad);
+
+  // Support legs under circular Doppler VOR counterpoise platform
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 2.4, 8), darkMetalMat);
+    leg.position.set(Math.cos(a) * 5.2, 1.2, Math.sin(a) * 5.2);
+    vorGroup.add(leg);
+  }
+
+  // Iconic Elevated Circular White Counterpoise Disc
+  const counterpoise = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.4, 0.32, 28), whiteConcreteMat);
+  counterpoise.position.y = 2.45;
+  counterpoise.castShadow = true;
+  const cpRim = new THREE.Mesh(new THREE.TorusGeometry(6.4, 0.12, 8, 28), fireRedMat);
+  cpRim.rotation.x = Math.PI / 2;
+  cpRim.position.y = 2.52;
+
+  // Central White Fiberglass VOR Cone + Vertical DME Mast + Red Obstruction Light
+  const vorCone = new THREE.Mesh(new THREE.ConeGeometry(2.1, 3.8, 20), whiteConcreteMat);
+  vorCone.position.y = 4.4;
+  vorCone.castShadow = true;
+  const dmeMast = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 3.2, 10), fireRedMat);
+  dmeMast.position.y = 7.4;
+  const vorBeaconMat = new THREE.MeshBasicMaterial({ color: 0xff2222 });
+  const vorBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), vorBeaconMat);
+  vorBeacon.position.y = 9.1;
+
+  // Ring of 16 Peripheral Doppler VOR Sideband Antennas around Counterpoise Rim
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 1.35, 8), i % 2 === 0 ? whiteConcreteMat : fireRedMat);
+    ant.position.set(Math.cos(a) * 5.6, 3.25, Math.sin(a) * 5.6);
+    vorGroup.add(ant);
+  }
+
+  // Checkered Navigation Equipment Shelter beside VOR
+  const vorShelter = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.8, 3.6), checkeredMat);
+  vorShelter.position.set(9.8, 1.4, 1.5);
+  vorShelter.castShadow = true;
+
+  const vorSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(13.0, 2.7),
+    new THREE.MeshBasicMaterial({
+      map: createSpaceTagTexture('ESTACIÓN VOR / DME • LIM', 'RADIOAYUDA OMNIDIRECCIONAL 114.8 MHz', '#38bdf8'),
+      side: THREE.DoubleSide,
+    })
+  );
+  vorSign.position.set(0, 10.6, 0);
+
+  vorGroup.add(counterpoise, cpRim, vorCone, dmeMast, vorBeacon, vorShelter, vorSign);
+  group.add(vorGroup);
+
+  // =========================================================================
+  // 10. PARQUEO REMOTO (Posiciones Remotas R-01 & R-02 sin manga + Escalera + Bus!)
+  //     Located on East Remote Apron (x = 58..108, z = -36..-4)
+  // =========================================================================
+  const remoteGroup = new THREE.Group();
+  remoteGroup.name = 'ParqueoRemoto';
+  remoteGroup.position.set(82, 0, -20);
+
+  const remPad = new THREE.Mesh(
+    new THREE.PlaneGeometry(52, 34),
+    new THREE.MeshStandardMaterial({ color: 0x4a5360, roughness: 0.88 })
+  );
+  remPad.rotation.x = -Math.PI / 2;
+  remPad.position.y = 0.038;
+  remoteGroup.add(remPad);
+
+  // Stand Markings R-01 (x = -10) and R-02 (x = +12)
+  const yellowPaintMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+  const redPaintMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+  [-10, 12].forEach((sx, idx) => {
+    const lead = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 26), yellowPaintMat);
+    lead.rotation.x = -Math.PI / 2;
+    lead.position.set(sx, 0.055, -2);
+    const stopB = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 0.42), yellowPaintMat);
+    stopB.rotation.x = -Math.PI / 2;
+    stopB.position.set(sx, 0.056, 8);
+    const boxL = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 26), redPaintMat);
+    boxL.rotation.x = -Math.PI / 2;
+    boxL.position.set(sx - 9.5, 0.054, -2);
+    const boxR = boxL.clone();
+    boxR.position.x = sx + 9.5;
+    // Stand ID sign painted on apron
+    const standId = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.4, 1.3),
+      new THREE.MeshBasicMaterial({ map: createSpaceTagTexture(`POSICIÓN R-0${idx + 1}`, 'PARQUEO REMOTO', '#facc15', '#1e293b') })
+    );
+    standId.rotation.x = -Math.PI / 2;
+    standId.position.set(sx, 0.06, 12.2);
+    remoteGroup.add(lead, stopB, boxL, boxR, standId);
+  });
+
+  // Remote Parked Commercial Airliner OB-3045-P at Stand R-01 (x = -10, no jetbridge!)
+  const remPlane = new THREE.Group();
+  remPlane.position.set(-10, 0, 2);
+  const rpBody = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 20, 20), whiteConcreteMat);
+  rpBody.rotation.x = Math.PI / 2;
+  rpBody.position.set(0, 3.6, -4);
+  rpBody.castShadow = true;
+  const rpNose = new THREE.Mesh(new THREE.ConeGeometry(1.55, 4.2, 18), whiteConcreteMat);
+  rpNose.rotation.x = Math.PI / 2;
+  rpNose.position.set(0, 3.55, 8.1);
+  const rpTail = new THREE.Mesh(new THREE.ConeGeometry(1.55, 6.2, 18), whiteConcreteMat);
+  rpTail.rotation.x = -Math.PI / 2;
+  rpTail.position.set(0, 3.7, -17.0);
+  const rpFin = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.8, 3.6), lapBlueMat);
+  rpFin.position.set(0, 6.2, -14.8);
+  const rpWings = new THREE.Mesh(new THREE.BoxGeometry(23, 0.3, 3.6), whiteConcreteMat);
+  rpWings.position.set(0, 3.0, -4.5);
+  rpWings.castShadow = true;
+  [-4.2, 4.2].forEach((ex) => {
+    const eng = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.7, 2.6, 14), lapBlueMat);
+    eng.rotation.x = Math.PI / 2;
+    eng.position.set(ex, 2.2, -3.5);
+    remPlane.add(eng);
+  });
+  // Registration OB-3045-P on both sides of remote aircraft!
+  const rpRegMat = new THREE.MeshBasicMaterial({ map: createAircraftRegTexture('OB-3045-P', 'REMOTO R-01 • LIMA', '#0284c7') });
+  [-1, 1].forEach((s) => {
+    const rr = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.78, 3.4), rpRegMat);
+    rr.position.set(s * 1.6, 3.75, -10.0);
+    remPlane.add(rr);
+  });
+  remPlane.add(rpBody, rpNose, rpTail, rpFin, rpWings);
+  remoteGroup.add(remPlane);
+
+  // Mobile Passenger Boarding Stairs (Escalera Móvil GSE-ST01) docked to front door of OB-3045-P!
+  const stairs = new THREE.Group();
+  stairs.position.set(-5.8, 0, 5.4);
+  const stChassis = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.65, 1.8), darkMetalMat);
+  stChassis.position.y = 0.5;
+  const stRamp = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.25, 1.55), metalSilverMat);
+  stRamp.position.set(-0.3, 1.9, 0);
+  stRamp.rotation.z = -0.58;
+  const stPlat = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 1.7), safetyYellowMat);
+  stPlat.position.set(-2.4, 3.25, 0);
+  attachPlate(stairs, 'GSE-ST01', 'gse', 2.24, 0.55, 0, Math.PI / 2, 0.84, 0.3);
+  attachVehicleTag(stairs, 'ESCALERA MÓVIL • GSE-ST01', 'EMBARQUE REMOTO', 4.4, '#facc15', 4.4);
+  stairs.add(stChassis, stRamp, stPlat);
+  remoteGroup.add(stairs);
+
+  // Apron Passenger Boarding Bus (BUS-REM01) dropping passengers at Stand R-01!
+  const remBus = new THREE.Group();
+  remBus.position.set(0.5, 0, 10.5);
+  const rbBody = new THREE.Mesh(new THREE.BoxGeometry(9.6, 2.5, 2.7), lapBlueMat);
+  rbBody.position.y = 1.6;
+  rbBody.castShadow = true;
+  const rbWin = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.95, 2.75), darkMetalMat);
+  rbWin.position.y = 2.0;
+  attachPlate(remBus, 'BUS-REM01', 'gse', 4.84, 0.72, 0, Math.PI / 2, 1.0, 0.36);
+  attachPlate(remBus, 'BUS-REM01', 'gse', -4.84, 0.72, 0, -Math.PI / 2, 1.0, 0.36);
+  attachVehicleTag(remBus, 'BUS PLATAFORMA • BUS-REM01', 'TRASLADO A PARQUEO REMOTO', 3.7, '#38bdf8', 5.2);
+  remBus.add(rbBody, rbWin);
+  remoteGroup.add(remBus);
+
+  // Main Overhead Sign for Parqueo Remoto
+  const remSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(14.5, 2.8),
+    new THREE.MeshBasicMaterial({
+      map: createSpaceTagTexture('PARQUEO REMOTO • POSICIONES R-01 / R-02', 'SIN MANGA • EMBARQUE CON BUS Y ESCALERA MÓVIL', '#38bdf8'),
+      side: THREE.DoubleSide,
+    })
+  );
+  remSign.position.set(1, 8.8, 15.0);
+  remoteGroup.add(remSign);
+  group.add(remoteGroup);
+
   scene.add(group);
 
   return {
@@ -732,6 +983,7 @@ export function buildAirportStructures(scene) {
       radarPivot.rotation.y = elapsed * 1.4;
       const blink = Math.sin(elapsed * 4.5) > 0;
       beaconMat.color.setHex(blink ? 0xff2222 : 0x450a0a);
+      vorBeaconMat.color.setHex(blink ? 0xff2222 : 0x450a0a);
 
       const flash = Math.sin(elapsed * 10) > 0;
       emergencyBeacons.forEach((b) => {
