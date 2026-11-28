@@ -593,9 +593,11 @@ export function buildTerminal(scene) {
     scannerGlow.position.set(gx, FLOOR_Y + 1.18, 89.8);
     group.add(gateBox, scannerGlow);
   });
-  // Access Security Officer checking boarding passes at e-Gates!
+  // Access Officer (chaleco amarillo) checking TUUA & boarding passes at e-Gates!
   buildPerson(2.5, 89.0, 'security', 0, 10, false);
-  addSpaceLabel('PUERTAS e-GATES • BOARDING PASS', 'ESCANEA TU TARJETA DE EMBARQUE', 0, FLOOR_Y + 2.7, 89.5, '#f59e0b', 5.8);
+  // Crisp floating "TUUA" label right above the yellow-vest officer!
+  addSpaceLabel('TUUA', 'CONTROL DE TARIFA DE EMBARQUE', 2.5, FLOOR_Y + 2.28, 89.0, '#facc15', 2.4);
+  addSpaceLabel('PUERTAS e-GATES • CONTROL TUUA', 'ESCANEA TU BOARDING PASS Y TUUA', -1.2, FLOOR_Y + 2.85, 89.5, '#f59e0b', 5.4);
 
   // HUGE PROHIBITED / DANGEROUS ITEMS INFORMATION BOARDS (z = 85.8)!
   const prohibTex = createProhibitedItemsTexture();
